@@ -1,7 +1,7 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s), vue = $('#vue'), dlg = $('#dlg'), nav = $('#nav');
   const h = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
-  const T = { maison: 'M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.500h-13A1.5 1.5 0 0 1 4 19z', anniv: 'M5 20v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M3 20h18M12 11V8M12 4v.5M5 15.5c2.3 2 4.7 2 7 0s4.7-2 7 0', courses: 'M4 9h16l-1.8 11H5.800zM8 9l3-5M16 9l-3-5', taches: 'M12 3.500a8.500 8.500 0 1 0 0 17a8.500 8.500 0 1 0 0-17M8.300 12.300l2.600 2.600 4.900-5.400', plus: 'M12 5v14M5 12h14', x: 'M6 6l12 12M18 6L6 18', fl: 'M9 5l7 7-7 7', magie: 'M10 4l1.700 4.800L16.500 10.500l-4.800 1.700L10 17l-1.700-4.800L3.500 10.500l4.800-1.700zM18 14l.9 2.600 2.600.9-2.600.9L18 21l-.9-2.600-2.600-.9 2.600-.9z', bin: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13' };
+  const T = { maison: 'M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.500h-13A1.5 1.5 0 0 1 4 19z', anniv: 'M5 20v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M3 20h18M12 11V8M12 4v.5M5 15.5c2.3 2 4.7 2 7 0s4.7-2 7 0', courses: 'M4 9h16l-1.8 11H5.800zM8 9l3-5M16 9l-3-5', taches: 'M12 3.500a8.500 8.500 0 1 0 0 17a8.500 8.500 0 1 0 0-17M8.300 12.300l2.600 2.600 4.900-5.400', plus: 'M12 5v14M5 12h14', x: 'M6 6l12 12M18 6L6 18', fl: 'M9 5l7 7-7 7', magie: 'M10 4l1.700 4.800L16.500 10.500l-4.800 1.700L10 17l-1.700-4.800L3.500 10.500l4.800-1.700zM18 14l.9 2.600 2.600.9-2.600.9L18 21l-.9-2.600-2.600-.9 2.600-.9z', cloche: 'M6 16v-5a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4', bin: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13' };
   const ic = (k, z = 24) => `<svg class="t" width="${z}" height="${z}" viewBox="0 0 24 24" aria-hidden="true"><path d="${T[k]}"/></svg>`;
   const im = (k, z = 26) => `<svg class="p" width="${z}" height="${z}" aria-hidden="true"><use href="#s-${k}"/></svg>`;
   const logo = (z) => `<svg class="logo" width="${z}" height="${z}" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="34" fill="#FFA39B"/><g fill="#1C1A14"><circle cx="32.500" cy="34.500" r="8.500" fill="#fff"/><rect x="47" y="26" width="49" height="17" rx="8.500"/><circle cx="32.500" cy="60" r="8.500"/><rect x="47" y="51.500" width="49" height="17" rx="8.500"/><circle cx="32.500" cy="85.500" r="8.500"/><rect x="47" y="77" width="34" height="17" rx="8.500"/></g></svg>`;
@@ -42,13 +42,54 @@
   const statut = () => Donnees.hors ? `<span class="etat">Hors connexion${Donnees.attente ? '<br>changements gardés ici' : ''}</span>` : '';
   const titre = (t, l) => `<header class="top">${l ? logo(44) : ''}<h1>${t}</h1>${statut()}</header>`;
 
+  /* ---------- notifications ---------- */
+  const N = {
+    possible: 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window, sub: null, vu: false, occupe: false,
+    ios: /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
+    installee: matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
+    get active() { return !!(N.possible && N.sub && Notification.permission === 'granted' && (Donnees.etat.push?.appareils || []).includes(N.sub.endpoint)); },
+    fiche(s, ancien) { const j = s.toJSON(); return { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, ancien }; },
+    cle: (t) => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)),
+    async abonne() {
+      const pub = Donnees.etat.push?.cle; if (!pub) return false;
+      const r = await navigator.serviceWorker.ready, k = N.cle(pub); let s = await r.pushManager.getSubscription();
+      const ancien = s?.endpoint;
+      if (s && s.options.applicationServerKey && String(new Uint8Array(s.options.applicationServerKey)) !== String(k)) { await s.unsubscribe(); s = null; }
+      s = s || await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k });
+      N.sub = s; return !!(await Donnees.action({ a: 'abonne', sub: N.fiche(s, ancien) })) && N.active;
+    },
+    // À chaque ouverture : si l'accord est donné mais que l'appareil n'est plus enregistré, on le remet sans rien demander.
+    async verifie() {
+      if (!N.possible || N.occupe || !Donnees.relie) return; N.occupe = true;
+      try { if (Notification.permission === 'granted') { const r = await navigator.serviceWorker.ready; N.sub = await r.pushManager.getSubscription(); if (!N.active && Donnees.etat.push && !Donnees.hors && !coupe()) await N.abonne(); } } catch {}
+      N.vu = true; N.occupe = false; rend();
+    },
+    async active_() {
+      const p = await Notification.requestPermission(); if (p !== 'granted') { rend(); return toast('Notifications non autorisées.'); }
+      N.occupe = true; let ok = false;
+      try { if (!Donnees.etat.push) await Donnees.synchro(); ok = await N.abonne(); } catch {}
+      N.occupe = false; rend(); if (ok) N.test(); else toast('Impossible d’activer les notifications. Réessaie dans un instant.');
+    },
+    async test() { toast('Envoi d’une notification d’essai…'); const j = await Donnees.action({ a: 'test', endpoint: N.sub.endpoint }); rend(); toast(j && j.test ? 'Envoyée. Elle arrive dans quelques secondes.' : 'L’essai n’est pas parti. Réessaie dans un instant.'); }
+  };
+  const coupe = () => { try { return localStorage.getItem('memo.sansnotif') === '1'; } catch { return false; } };
+  function cNotif() {
+    const c = (t, x, b) => `<section class="carte notif">${ic('cloche', 26)}<div><b>${t}</b><p>${x}</p>${b || ''}</div></section>`;
+    if (N.ios && !N.installee) return c('Pour recevoir tes rappels', 'Ajoute Mémo à ton écran d’accueil : Partager, puis « Sur l’écran d’accueil ». Ouvre-la ensuite depuis son icône.');
+    if (!N.possible || coupe() || (Notification.permission === 'granted' && !N.vu)) return '';
+    if (N.active) return '';
+    if (Notification.permission === 'denied') return c('Notifications bloquées', N.ios ? 'Va dans Réglages, Notifications, Mémo, puis active « Autoriser les notifications ».' : 'Autorise Mémo dans les réglages de notifications de ton navigateur et de ton Mac.');
+    return c('Active tes rappels', 'Mémo te prévient ici, même quand l’appli est fermée.', `<div class="puces"><button class="puce fort" data-a="notif">Activer</button><button class="puce" data-a="sansnotif">Pas sur cet appareil</button></div>`);
+  }
+  const piedNotif = () => N.active ? '<p class="pn">Notifications activées <button class="lien" data-a="essai">Tester</button></p>' : N.possible && coupe() ? '<p class="pn">Pas de notifications sur cet appareil <button class="lien" data-a="notif">Activer</button></p>' : '';
+
   const V = {
     maison() {
       const l = avenir(), p = l[0], n = p ? jours(p.d) : 0, mot = p && (n === 0 ? (p.h ? hr(p.h) : 'Jour J') : n === 1 ? 'Demain' : '');
       const hero = p ? `<button class="hero" ${p.g ? 'data-a="google"' : `data-a="ouvre" data-id="${h(p.id)}"`}><span class="s">${n === 0 ? 'Aujourd’hui' : 'Prochaine date'}</span><span class="g${mot && mot !== 'Jour J' ? ' mot' : ''}">${mot || jj(n)}</span><b>${h(p.t)}</b><small>${infoDate(p)}</small>${n > 1 && n <= 14 ? `<span class="barres" aria-hidden="true">${'<i></i>'.repeat(n)}</span>` : ''}</button>`
         : `<button class="hero" data-a="plus"><span class="s">Prochaine date</span><span class="g mot">Rien de prévu</span><small>Touche ici pour ajouter un rendez-vous ou un anniversaire.</small></button>`;
       const suite = l.slice(1);
-      return titre('À venir', 1) + `<div class="gr"><div class="col">${hero}<div class="col tel">${cAFaire()}</div>${suite.length ? `<section class="carte"><h2>Ensuite</h2>${suite.slice(0, 30).map(ligneDate).join('')}</section>` : ''}</div><div class="col mac">${cAFaire()}${cCourses()}${cMagie()}</div></div>`;
+      return titre('À venir', 1) + cNotif() + `<div class="gr"><div class="col">${hero}<div class="col tel">${cAFaire()}</div>${suite.length ? `<section class="carte"><h2>Ensuite</h2>${suite.slice(0, 30).map(ligneDate).join('')}</section>` : ''}</div><div class="col mac">${cAFaire()}${cCourses()}${cMagie()}</div></div>` + piedNotif();
     },
     anniv() {
       const l = annivs(), p = l[0]; if (!p) return titre('Anniversaires') + `<button class="hero" data-a="plus"><span class="g mot">Aucun pour l’instant</span><small>Touche ici pour ajouter le premier.</small></button>`;
@@ -116,7 +157,7 @@
   }
 
   /* ---------- fiche : ajouter ou modifier ---------- */
-  const RAP = { rdv: [['sem', '1 semaine avant'], ['2j', '2 jours avant'], ['veille', 'La veille'], ['2h', '2 h avant'], ['10m', '10 min avant']], anniv: [['mois', '1 mois avant'], ['sem', '1 semaine avant'], ['2j', '2 jours avant'], ['veille', 'La veille'], ['jour', 'Le jour même']] };
+  const RAP = { rdv: [['sem', '1 semaine avant'], ['2j', '2 jours avant'], ['veille', 'La veille'], ['2h', '2 h avant'], ['heure', 'À l’heure']], anniv: [['mois', '1 mois avant'], ['sem', '1 semaine avant'], ['2j', '2 jours avant'], ['veille', 'La veille'], ['jour', 'Le jour même']] };
   const DEF = { rdv: ['veille', '2h'], anniv: ['mois', 'sem', 'jour'] };
   let F = null;
   const ouvreDlg = () => { if (!dlg.open) dlg.showModal(); };
@@ -157,7 +198,7 @@
       if (!/^\d{4}-\d\d-\d\d$/.test(F.date)) return er('Il manque la date.'); if (!F.heure) return er('Il manque l’heure.');
       if (F.date < auj()) return er('Cette date est déjà passée.');
     }
-    const neuf = !F.id; Donnees.change([op('dates', F.id || Donnees.id(), v)]); dlg.close(); toast(neuf ? (v.rappels ? 'Ajouté, avec ses rappels' : 'Ajouté') : 'Enregistré');
+    const neuf = !F.id; Donnees.change([op('dates', F.id || Donnees.id(), v)]); dlg.close(); toast(neuf ? (!v.rappels ? 'Ajouté' : (Donnees.etat.push?.appareils || []).length ? 'Ajouté, avec ses rappels' : 'Ajouté. Active les notifications sur l’accueil pour être prévenu.') : 'Enregistré');
   }
 
   /* ---------- recos magiques ---------- */
@@ -191,6 +232,8 @@
     if (d.a === 'sup') { e.preventDefault(); const l = b.closest('.li'); return supprime(l.dataset.t, l.dataset.id); }
     ({
       plus, ferme: () => dlg.close(), ouvre: () => modifie(d.id), magie: ouvreMagie, finir,
+      notif: () => { try { localStorage.removeItem('memo.sansnotif'); } catch {} N.active_(); }, essai: () => N.test(),
+      sansnotif: () => { try { localStorage.setItem('memo.sansnotif', '1'); } catch {} rend(); },
       google: () => toast('Celui-ci vient de Google Agenda : c’est là-bas qu’il se modifie.'),
       prend: () => { ajouteCourses([d.n]); saisie = ''; rend(); const s = $('#saisie'); if (s) { s.value = ''; s.focus(); } },
       supDate: () => { const id = F.id; dlg.close(); supprime('dates', id); },
@@ -210,7 +253,7 @@
   document.addEventListener('submit', async (e) => {
     e.preventDefault(); const f = e.target;
     if (f.dataset.f === 'fiche') return valide();
-    if (f.dataset.f === 'lien') { const b = $('.btn', f); b.disabled = true; b.textContent = 'Connexion…'; $('.err', f).textContent = ''; const er = await Donnees.relier($('#lien').value); if (er) { $('.err', f).textContent = er; b.disabled = false; b.textContent = 'Relier'; } else rend(); return; }
+    if (f.dataset.f === 'lien') { const b = $('.btn', f); b.disabled = true; b.textContent = 'Connexion…'; $('.err', f).textContent = ''; const er = await Donnees.relier($('#lien').value); if (er) { $('.err', f).textContent = er; b.disabled = false; b.textContent = 'Relier'; } else { rend(); N.verifie(); } return; }
     const n = saisie.trim(); if (!n) return; saisie = ''; $('#saisie').value = '';
     if (f.dataset.f === 'courses') { const r = ajouteCourses([n]); if (!r.n) { rend(); toast('Déjà dans ta liste'); } } else Donnees.change([op('taches', Donnees.id(), { nom: n[0].toUpperCase() + n.slice(1), fait: '', cree: cree() })]);
   });
@@ -227,8 +270,8 @@
   dlg.addEventListener('close', () => { const t = $('#toast'); if (dlg.contains(t)) document.body.append(t); dlg.innerHTML = ''; F = R = null; });
 
   let jour = auj(); setInterval(() => { if (auj() !== jour) { jour = auj(); rend(); } }, 60000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && Donnees.relie) rend(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Donnees.relie) { rend(); N.verifie(); } });
   Donnees.surChange(rend, (m) => toast(m));
-  rend(); if (Donnees.relie) Donnees.synchro();
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+  rend(); if (Donnees.relie) Donnees.synchro().then(N.verifie);
 })();

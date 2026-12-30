@@ -42,6 +42,8 @@ h2,h3{font-size:14px;font-weight:600;color:var(--mute)}
 .li .sup{display:none}
 input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:26px;height:26px;margin:0;border:2px solid #A19E95;border-radius:50%;cursor:pointer;transition:border-width .15s}
 input[type=checkbox]:checked{border:8px solid var(--ink)}
+.notif{display:flex;gap:14px;padding:18px 20px}.notif b{font-weight:600}.notif p{font-size:15px;color:var(--mute)}.notif .puces{margin-top:12px}main .notif .puce{background:var(--bg)}main .puce.fort{background:var(--ink);color:#fff}
+.pn{text-align:center;font-size:14px;color:var(--mute)}.pn .lien{margin-left:6px;color:var(--ink)}
 .vide{padding:14px 0 16px;color:var(--mute)}
 .champ{width:100%;min-height:52px;border:0;border-radius:16px;background:#fff;padding:0 18px;font-size:17px;font-weight:500}
 textarea.champ{padding:14px 18px;resize:none;min-height:78px;line-height:1.35}

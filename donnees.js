@@ -3,16 +3,16 @@
 const Donnees = (() => {
   const lis = (k, d) => { try { return JSON.parse(localStorage.getItem('memo.' + k)) ?? d; } catch { return d; } };
   const garde = (k, v) => { try { v === null ? localStorage.removeItem('memo.' + k) : localStorage.setItem('memo.' + k, JSON.stringify(v)); } catch {} };
-  const vide = () => ({ dates: {}, courses: {}, historique: {}, taches: {}, agenda: [] });
+  const vide = () => ({ dates: {}, courses: {}, historique: {}, taches: {}, agenda: [], push: null });
   const RE = /^(https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec)#([\w-]{30,})$/;
   let lien = lis('lien', null), etat = Object.assign(vide(), lis('etat', {})), file = lis('file', []);
   let enCours = null, minuteur = 0, vu = 0, hors = false, ecoute = () => {}, alerte = () => {};
 
   const applique = (e, o) => { if (o.v) e[o.t][o.id] = o.v; else delete e[o.t][o.id]; };
-  async function appel(ops, l) {
+  async function appel(ops, l, plus) {
     const c = new AbortController(), t = setTimeout(() => c.abort(), 45000);
     try {
-      const r = await fetch(l.url, { method: 'POST', body: JSON.stringify({ k: l.k, ops }), signal: c.signal, credentials: 'omit' });
+      const r = await fetch(l.url, { method: 'POST', body: JSON.stringify({ k: l.k, ops, ...plus }), signal: c.signal, credentials: 'omit' });
       return await r.json();
     } finally { clearTimeout(t); }
   }
@@ -51,6 +51,11 @@ const Donnees = (() => {
       ops.forEach((o) => { applique(etat, o); file.push(o); });
       garde('etat', etat); garde('file', file); ecoute();
       clearTimeout(minuteur); minuteur = setTimeout(synchro, 500);
+    },
+    // Notifications : enregistre cet appareil, le retire ou lui envoie un essai
+    async action(plus) {
+      if (!lien) return null;
+      try { const j = await appel([], lien, plus); if (!j.ok) return null; etat.push = j.etat.push; garde('etat', etat); hors = false; return j; } catch { return null; }
     },
     synchro, frais() { if (Date.now() - vu > 20000) synchro(); },
     surChange(f, a) { ecoute = f; alerte = a; },
