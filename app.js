@@ -4,7 +4,7 @@
   const T = { maison: 'M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.500h-13A1.5 1.5 0 0 1 4 19z', anniv: 'M5 20v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M3 20h18M12 11V8M12 4v.5M5 15.5c2.3 2 4.7 2 7 0s4.7-2 7 0', courses: 'M4 9h16l-1.8 11H5.800zM8 9l3-5M16 9l-3-5', taches: 'M12 3.500a8.500 8.500 0 1 0 0 17a8.500 8.500 0 1 0 0-17M8.300 12.300l2.600 2.600 4.900-5.400', plus: 'M12 5v14M5 12h14', x: 'M6 6l12 12M18 6L6 18', fl: 'M9 5l7 7-7 7', magie: 'M10 4l1.700 4.800L16.500 10.500l-4.800 1.700L10 17l-1.700-4.800L3.500 10.500l4.800-1.700zM18 14l.9 2.600 2.600.9-2.600.9L18 21l-.9-2.600-2.600-.9 2.600-.9z', cloche: 'M6 16v-5a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4', bin: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13' };
   const ic = (k, z = 24) => `<svg class="t i-${k}" width="${z}" height="${z}" viewBox="0 0 24 24" aria-hidden="true">${(k === 'taches' ? T[k].split(/(?=M8\.300)/) : k === 'magie' ? T[k].split(/(?=M18)/) : [T[k]]).map((d) => `<path d="${d}" pathLength="1"/>`).join('')}</svg>`;
   const im = (k, z = 26) => `<svg class="p" width="${z}" height="${z}" aria-hidden="true"><use href="#s-${k}"/></svg>`;
-  const logo = (z) => `<svg class="logo" width="${z}" height="${z}" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="34" fill="#FFA39B"/><g fill="#1C1A14"><g class="l"><circle cx="32.500" cy="34.500" r="8.500" fill="#fff"/><rect x="47" y="26" width="49" height="17" rx="8.500"/></g><g class="l"><circle cx="32.500" cy="60" r="8.500"/><rect x="47" y="51.500" width="49" height="17" rx="8.500"/></g><g class="l"><circle cx="32.500" cy="85.500" r="8.500"/><rect x="47" y="77" width="34" height="17" rx="8.500"/></g></g></svg>`;
+  const logo = (z) => `<svg class="logo" width="${z}" height="${z}" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="34" fill="#2F86FF"/><g transform="rotate(-8 60 60)"><rect class="feuille" x="25" y="25" width="70" height="70" rx="18" fill="#FFFFFF"/><path class="coche" pathLength="1" d="M44 62l12 12 21-26" fill="none" stroke="#FF2A1F" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
   const MOTS = [['anniversaire', 'cadeau'], ['cadeau', 'cadeau'], ['dentiste', 'dent'], ['diner', 'assiette'], ['dejeuner', 'assiette'], ['resto', 'assiette'], ['restaurant', 'assiette'], ['brunch', 'assiette'], ['steak', 'steak'], ['viande', 'steak'], ['boeuf', 'steak'], ['jambon', 'steak'], ['poulet', 'poulet'], ['dinde', 'poulet'], ['pate', 'pates'], ['spaghetti', 'pates'], ['riz', 'riz'], ['avoine', 'riz'], ['sauce', 'sauce'], ['tomate', 'sauce'], ['lait', 'lait'], ['oeuf', 'oeuf'], ['banane', 'banane'], ['pain', 'pain'], ['tortilla', 'pain'], ['cafe', 'cafe'], ['the', 'cafe'], ['emmental', 'fromage'], ['fromage', 'fromage'], ['cheddar', 'fromage'], ['mozzarella', 'fromage'], ['thon', 'thon'], ['saumon', 'thon'], ['poisson', 'thon'], ['yaourt', 'yaourt'], ['skyr', 'yaourt'], ['creme', 'yaourt']];
   const icone = (n, d) => { const t = Recos.net(n).split(' '); const m = MOTS.find((x) => t.some((w) => w === x[0])); return m ? m[1] : d; };
 
@@ -15,7 +15,9 @@
   const fmt = (d, o) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', ...o }).format(new Date(d + 'T00:00:00Z')).replace(/(^| )1 (?=[a-zéû])/, '$11er ');
   const long = (d) => fmt(d, { weekday: 'long', day: 'numeric', month: 'long', ...(d.slice(0, 4) !== auj().slice(0, 4) && jours(d) > 330 ? { year: 'numeric' } : {}) });
   const hr = (x) => { const [a, b] = x.split(':'); return +a + ' h' + (b === '00' ? '' : ' ' + b); };
-  const jj = (n) => n === 0 ? 'Jour J' : 'J-' + n;
+  // Jusqu'à 1 mois : J-12. Au-delà : arrondi au mois le plus proche.
+  const loin = (n) => n > 31, jj = (n) => n === 0 ? 'Jour J' : loin(n) ? 'dans ' + Math.max(1, Math.round(n / 30.44)) + ' mois' : 'J-' + n;
+  const cj = (n) => `<span class="j${loin(n) ? ' lo' : ''}">${jj(n)}</span>`;
   const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
   const bissextile = (a) => a % 4 === 0 && (a % 100 !== 0 || a % 400 === 0);
   const prochain = (md) => { const a = +auj().slice(0, 4), f = (y) => y + '-' + (md === '02-29' && !bissextile(y) ? '02-28' : md); return f(a) >= auj() ? f(a) : f(a + 1); };
@@ -61,7 +63,7 @@
   const cAFaire = () => { const l = aFaire(); return l.length ? `<section class="carte"><h2>À faire</h2>${l.map(([id, x]) => article(id, x, 'taches')).join('')}</section>` : ''; };
   const cCourses = () => { const l = listeCourses(); return `<section class="carte mac"><h2>Courses</h2>${l.length ? l.map(([id, x]) => article(id, x, 'courses', 1)).join('') : '<p class="vide">Ta liste est vide.</p>'}</section>`; };
   const cMagie = (c = '') => `<button class="magie ${c}" data-a="magie">${ic('magie', 30)}<span><b>Recos magiques</b>Ce que tu rachètes d’habitude</span>${ic('fl', 22)}</button>`;
-  const ligneDate = (e) => `<button class="date" ${e.g ? 'data-a="google"' : `data-a="ouvre" data-id="${h(e.id)}"`}><span class="ic${e.an ? ' an' : ''}">${im(e.ic)}</span><span class="x"><b>${h(e.t)}</b><small>${infoDate(e)}</small></span><span class="j">${jj(jours(e.d))}</span></button>`;
+  const ligneDate = (e) => `<button class="date" ${e.g ? 'data-a="google"' : `data-a="ouvre" data-id="${h(e.id)}"`}><span class="ic${e.an ? ' an' : ''}">${im(e.ic)}</span><span class="x"><b>${h(e.t)}</b><small>${infoDate(e)}</small></span>${cj(jours(e.d))}</button>`;
   const statut = () => Donnees.hors ? `<span class="etat">Hors connexion${Donnees.attente ? '<br>changements gardés ici' : ''}</span>` : '';
   const titre = (t, l) => `<header class="top">${l ? logo(44) : ''}<h1>${t}</h1>${statut()}</header>`;
 
@@ -108,7 +110,7 @@
 
   const V = {
     maison() {
-      const l = avenir(), p = l[0], n = p ? jours(p.d) : 0, mot = p && (n === 0 ? (p.h ? hr(p.h) : 'Jour J') : n === 1 ? 'Demain' : '');
+      const l = avenir(), p = l[0], n = p ? jours(p.d) : 0, mot = p && (n === 0 ? (p.h ? hr(p.h) : 'Jour J') : n === 1 ? 'Demain' : loin(n) ? jj(n).replace('d', 'D') : '');
       const hero = p ? `<button class="hero" ${p.g ? 'data-a="google"' : `data-a="ouvre" data-id="${h(p.id)}"`}><span class="s">${n === 0 ? 'Aujourd’hui' : 'Prochaine date'}</span><span class="g${mot && mot !== 'Jour J' ? ' mot' : ''}"${mot ? '' : ` data-n="${n}"`}>${mot || jj(n)}</span><b>${h(p.t)}</b><small>${infoDate(p)}</small>${n > 1 && n <= 14 ? `<span class="barres" aria-hidden="true">${'<i></i>'.repeat(n)}</span>` : ''}</button>`
         : `<button class="hero" data-a="plus"><span class="s">Prochaine date</span><span class="g mot">Rien de prévu</span><small>Touche ici pour ajouter un rendez-vous ou un anniversaire.</small></button>`;
       const suite = l.slice(1);
@@ -117,8 +119,8 @@
     anniv() {
       const l = annivs(), p = l[0]; if (!p) return titre('Anniversaires') + `<button class="hero" data-a="plus"><span class="g mot">Aucun pour l’instant</span><small>Touche ici pour ajouter le premier.</small></button>`;
       const i = idees(p.x.idees);
-      return titre('Anniversaires') + `<button class="hero a" data-a="ouvre" data-id="${h(p.id)}"><span class="duo"><span>${h(p.x.nom)}</span><span>${jj(p.n)}</span></span><small>${p.info}</small><span class="idees">${i.length ? 'Idées cadeaux' : 'Ajouter une idée cadeau'}${i.map((x) => `<span class="idee"><span>${h(x.n)}</span><span>${h(x.p)}</span></span>`).join('')}</span></button>`
-        + (l.length > 1 ? `<section class="carte anniv">${l.slice(1).map((a) => `<button class="date" data-a="ouvre" data-id="${h(a.id)}"><span class="x"><b>${h(a.x.nom)}</b><small>${a.info}</small></span><span class="j">${jj(a.n)}</span></button>`).join('')}</section>` : '');
+      return titre('Anniversaires') + `<button class="hero a" data-a="ouvre" data-id="${h(p.id)}"><span class="duo"><span>${h(p.x.nom)}</span><span${loin(p.n) ? ' class="lo"' : ''}>${jj(p.n)}</span></span><small>${p.info}</small><span class="idees">${i.length ? 'Idées cadeaux' : 'Ajouter une idée cadeau'}${i.map((x) => `<span class="idee"><span>${h(x.n)}</span><span>${h(x.p)}</span></span>`).join('')}</span></button>`
+        + (l.length > 1 ? `<section class="carte anniv">${l.slice(1).map((a) => `<button class="date" data-a="ouvre" data-id="${h(a.id)}"><span class="x"><b>${h(a.x.nom)}</b><small>${a.info}</small></span>${cj(a.n)}</button>`).join('')}</section>` : '');
     },
     courses() {
       const l = listeCourses(), s = Recos.suggere(saisie, Donnees.etat.historique, Donnees.etat.courses, auj());
