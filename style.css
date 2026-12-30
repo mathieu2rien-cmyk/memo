@@ -24,7 +24,7 @@ h2,h3{font-size:14px;font-weight:600;color:var(--mute)}
 .hero b{display:block;font-size:19px;font-weight:600;overflow-wrap:anywhere}
 .hero small{display:block;font-size:15px}
 .hero .s{font-size:15px;font-weight:600}
-.barres{display:flex;gap:5px;margin-top:16px}.barres i{flex:1;height:10px;border-radius:5px;background:var(--ink)}.barres i:last-child{background:#fff}
+.barres{display:flex;gap:5px;margin-top:16px}.barres i{flex:1;height:10px;border-radius:5px;background:#fff}.barres i:last-child{background:#FFD23F}
 .hero.a{padding:18px 22px 22px}
 .hero .duo{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font:800 38px/1.2 var(--num);letter-spacing:-.03em;overflow-wrap:anywhere}.hero .duo span:last-child{white-space:nowrap}
 .idees{display:block;margin-top:14px;padding-top:12px;border-top:2px solid var(--ink);font-size:14px;font-weight:600}
@@ -135,3 +135,10 @@ dialog::backdrop{animation:voile .3s}dialog.part::backdrop{opacity:0;transition:
 .barres i{transform-origin:left}
 @media(min-width:900px){.poignee{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Sur fond bleu : blanc, plus gras pour les petits textes */
+.hero{color:#fff}.hero small{font-weight:600}.hero .idees{border-top-color:rgba(255,255,255,.55)}.hero .idee{font-weight:600}.hero .idee span:last-child{font-weight:700}
+.puce[aria-pressed=true],#splash p{color:#fff}.mag .puce[aria-pressed=true]{color:var(--ink)}
+nav button i svg{transition:color .2s}nav .on i{color:#fff}
+@media(min-width:900px){nav .on{color:#fff}}
+.hero:focus-visible,nav .on:focus-visible{outline-color:var(--ink)}
+.et .puce[aria-pressed=false]{color:var(--ink)}
