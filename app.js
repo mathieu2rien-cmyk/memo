@@ -2,9 +2,9 @@
   const $ = (s, r = document) => r.querySelector(s), vue = $('#vue'), dlg = $('#dlg'), nav = $('#nav');
   const h = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
   const T = { maison: 'M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.500h-13A1.5 1.5 0 0 1 4 19z', anniv: 'M5 20v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M3 20h18M12 11V8M12 4v.5M5 15.5c2.3 2 4.7 2 7 0s4.7-2 7 0', courses: 'M4 9h16l-1.8 11H5.800zM8 9l3-5M16 9l-3-5', taches: 'M12 3.500a8.500 8.500 0 1 0 0 17a8.500 8.500 0 1 0 0-17M8.300 12.300l2.600 2.600 4.900-5.400', plus: 'M12 5v14M5 12h14', x: 'M6 6l12 12M18 6L6 18', fl: 'M9 5l7 7-7 7', magie: 'M10 4l1.700 4.800L16.500 10.500l-4.800 1.700L10 17l-1.700-4.800L3.500 10.500l4.800-1.700zM18 14l.9 2.600 2.600.9-2.600.9L18 21l-.9-2.600-2.600-.9 2.600-.9z', cloche: 'M6 16v-5a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4', bin: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13' };
-  const ic = (k, z = 24) => `<svg class="t" width="${z}" height="${z}" viewBox="0 0 24 24" aria-hidden="true"><path d="${T[k]}"/></svg>`;
+  const ic = (k, z = 24) => `<svg class="t i-${k}" width="${z}" height="${z}" viewBox="0 0 24 24" aria-hidden="true">${(k === 'taches' ? T[k].split(/(?=M8\.300)/) : k === 'magie' ? T[k].split(/(?=M18)/) : [T[k]]).map((d) => `<path d="${d}" pathLength="1"/>`).join('')}</svg>`;
   const im = (k, z = 26) => `<svg class="p" width="${z}" height="${z}" aria-hidden="true"><use href="#s-${k}"/></svg>`;
-  const logo = (z) => `<svg class="logo" width="${z}" height="${z}" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="34" fill="#FFA39B"/><g fill="#1C1A14"><circle cx="32.500" cy="34.500" r="8.500" fill="#fff"/><rect x="47" y="26" width="49" height="17" rx="8.500"/><circle cx="32.500" cy="60" r="8.500"/><rect x="47" y="51.500" width="49" height="17" rx="8.500"/><circle cx="32.500" cy="85.500" r="8.500"/><rect x="47" y="77" width="34" height="17" rx="8.500"/></g></svg>`;
+  const logo = (z) => `<svg class="logo" width="${z}" height="${z}" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="34" fill="#FFA39B"/><g fill="#1C1A14"><g class="l"><circle cx="32.500" cy="34.500" r="8.500" fill="#fff"/><rect x="47" y="26" width="49" height="17" rx="8.500"/></g><g class="l"><circle cx="32.500" cy="60" r="8.500"/><rect x="47" y="51.500" width="49" height="17" rx="8.500"/></g><g class="l"><circle cx="32.500" cy="85.500" r="8.500"/><rect x="47" y="77" width="34" height="17" rx="8.500"/></g></g></svg>`;
   const MOTS = [['anniversaire', 'cadeau'], ['cadeau', 'cadeau'], ['dentiste', 'dent'], ['diner', 'assiette'], ['dejeuner', 'assiette'], ['resto', 'assiette'], ['restaurant', 'assiette'], ['brunch', 'assiette'], ['steak', 'steak'], ['viande', 'steak'], ['boeuf', 'steak'], ['jambon', 'steak'], ['poulet', 'poulet'], ['dinde', 'poulet'], ['pate', 'pates'], ['spaghetti', 'pates'], ['riz', 'riz'], ['avoine', 'riz'], ['sauce', 'sauce'], ['tomate', 'sauce'], ['lait', 'lait'], ['oeuf', 'oeuf'], ['banane', 'banane'], ['pain', 'pain'], ['tortilla', 'pain'], ['cafe', 'cafe'], ['the', 'cafe'], ['emmental', 'fromage'], ['fromage', 'fromage'], ['cheddar', 'fromage'], ['mozzarella', 'fromage'], ['thon', 'thon'], ['saumon', 'thon'], ['poisson', 'thon'], ['yaourt', 'yaourt'], ['skyr', 'yaourt'], ['creme', 'yaourt']];
   const icone = (n, d) => { const t = Recos.net(n).split(' '); const m = MOTS.find((x) => t.some((w) => w === x[0])); return m ? m[1] : d; };
 
@@ -26,6 +26,29 @@
       (Donnees.etat.agenda || []).map((x) => ({ t: x.nom, d: x.date, h: x.heure, ic: icone(x.nom, 'epingle'), g: true })))
     .filter((e) => jours(e.d) >= 0).sort((a, b) => (a.d + a.h).localeCompare(b.d + b.h));
   const infoDate = (e) => { const x = long(e.d) + (e.h ? ' à ' + hr(e.h) : ''); return x[0].toUpperCase() + x.slice(1); };
+
+  /* ---------- mouvement ---------- */
+  const calme = matchMedia('(prefers-reduced-motion: reduce)'), grand = matchMedia('(min-width: 900px)');
+  const DOUX = 'cubic-bezier(.22,1,.36,1)', RESSORT = 'cubic-bezier(.34,1.5,.5,1)';
+  const anime = (el, k, o) => { if (el && el.animate && !calme.matches) return el.animate(k, { easing: DOUX, fill: 'backwards', ...o }); };
+  const joue = (el) => { if (!el || calme.matches) return; el.classList.remove('joue'); void el.getBoundingClientRect(); el.classList.add('joue'); };
+  // Les blocs visibles arrivent l'un après l'autre, dans le sens de la navigation
+  function entree(dx, dy = 0) {
+    if (grand.matches && dx) { dy = Math.abs(dx) / 2; dx = 0; }
+    const E = [...vue.children].flatMap((x) => x.matches('.gr') ? [...x.children].flatMap((c) => c.matches('.col') ? [...c.children].flatMap((y) => y.matches('.col') ? [...y.children] : [y]) : [c]) : [x]).filter((x) => !x.classList.contains('top') && x.offsetParent !== null).slice(0, 12);
+    anime($('h1', vue), [{ opacity: 0, transform: `translateX(${dx / 3}px)` }, { opacity: 1, transform: 'none' }], { duration: 260 });
+    E.forEach((x, i) => anime(x, [{ opacity: 0, transform: `translate(${dx}px,${dy}px)` }, { opacity: 1, transform: 'none' }], { duration: 380, delay: i * 35 }));
+    vue.querySelectorAll('.barres i').forEach((x, i) => anime(x, [{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 420, delay: 160 + i * 45 }));
+    [...vue.querySelectorAll('.date .ic, .li input')].filter((x) => x.offsetParent).slice(0, 14).forEach((x, i) => anime(x, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, delay: 120 + i * 30, easing: RESSORT }));
+    joue($('.magie .i-magie', vue));
+    // Le compte à rebours défile jusqu'au bon jour
+    const n = $('[data-n]', vue); if (n && !calme.matches) { const fin = +n.dataset.n, saut = Math.min(12, fin), t0 = performance.now(), pas = (t) => { if (!n.isConnected) return; const k = Math.min(1, Math.max(0, (t - t0) / 700)); n.textContent = 'J-' + Math.round(fin + saut * (1 - k) ** 3); if (k < 1) requestAnimationFrame(pas); }; n.textContent = 'J-' + (fin + saut); requestAnimationFrame(pas); }
+  }
+  // Une ligne qui change de place glisse jusqu'à la nouvelle
+  const lignes = () => new Map([...vue.querySelectorAll('.li')].filter((x) => x.offsetParent).map((x) => [x.dataset.t + x.dataset.id, x]));
+  function glissements(avant) {
+    lignes().forEach((x, k) => { const a = avant.get(k), y = x.getBoundingClientRect().top; if (a === undefined) anime(x, [{ opacity: 0, transform: 'translateY(-14px)' }, { opacity: 1, transform: 'none' }], { duration: 320 }); else if (Math.abs(a - y) > 1) anime(x, [{ transform: `translateY(${a - y}px)` }, { transform: 'none' }], { duration: 380 }); });
+  }
 
   /* ---------- écrans ---------- */
   let ecran = ['anniv', 'courses', 'taches'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'maison', saisie = '';
@@ -86,7 +109,7 @@
   const V = {
     maison() {
       const l = avenir(), p = l[0], n = p ? jours(p.d) : 0, mot = p && (n === 0 ? (p.h ? hr(p.h) : 'Jour J') : n === 1 ? 'Demain' : '');
-      const hero = p ? `<button class="hero" ${p.g ? 'data-a="google"' : `data-a="ouvre" data-id="${h(p.id)}"`}><span class="s">${n === 0 ? 'Aujourd’hui' : 'Prochaine date'}</span><span class="g${mot && mot !== 'Jour J' ? ' mot' : ''}">${mot || jj(n)}</span><b>${h(p.t)}</b><small>${infoDate(p)}</small>${n > 1 && n <= 14 ? `<span class="barres" aria-hidden="true">${'<i></i>'.repeat(n)}</span>` : ''}</button>`
+      const hero = p ? `<button class="hero" ${p.g ? 'data-a="google"' : `data-a="ouvre" data-id="${h(p.id)}"`}><span class="s">${n === 0 ? 'Aujourd’hui' : 'Prochaine date'}</span><span class="g${mot && mot !== 'Jour J' ? ' mot' : ''}"${mot ? '' : ` data-n="${n}"`}>${mot || jj(n)}</span><b>${h(p.t)}</b><small>${infoDate(p)}</small>${n > 1 && n <= 14 ? `<span class="barres" aria-hidden="true">${'<i></i>'.repeat(n)}</span>` : ''}</button>`
         : `<button class="hero" data-a="plus"><span class="s">Prochaine date</span><span class="g mot">Rien de prévu</span><small>Touche ici pour ajouter un rendez-vous ou un anniversaire.</small></button>`;
       const suite = l.slice(1);
       return titre('À venir', 1) + cNotif() + `<div class="gr"><div class="col">${hero}<div class="col tel">${cAFaire()}</div>${suite.length ? `<section class="carte"><h2>Ensuite</h2>${suite.slice(0, 30).map(ligneDate).join('')}</section>` : ''}</div><div class="col mac">${cAFaire()}${cCourses()}${cMagie()}</div></div>` + piedNotif();
@@ -114,15 +137,29 @@
     if (!Donnees.relie) { if (!$('#lien')) { vue.className = 'accueil'; vue.innerHTML = `${logo(120)}<h1>Mémo</h1><form data-f="lien"><label for="lien">Colle ton lien secret pour relier Mémo à ton compte Google.</label><input class="champ" id="lien" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/…"><button class="btn">Relier</button><p class="err" role="alert"></p></form>`; } return; }
     if (glisse) { glisse.apres = true; return; }
     const a = document.activeElement, id = a && a.id === 'saisie', sel = id && a.selectionStart;
-    vue.className = ecran === 'maison' ? '' : 'seul'; vue.innerHTML = V[ecran]();
-    if (id && $('#saisie')) { const s = $('#saisie'); s.focus({ preventScroll: true }); s.setSelectionRange(sel, sel); }
-    nav.innerHTML = `<div class="marque">${logo(46).replace('class="logo"', '')}Mémo</div>` + ONG.map(([k, l], i) => `${i === 2 ? `<button class="plus" data-a="plus" aria-label="Ajouter">${ic('plus', 28)}<span>Ajouter</span></button>` : ''}<button data-e="${k}" class="${k === ecran ? 'on' : ''}" ${k === ecran ? 'aria-current="page"' : ''}><i>${ic(k)}</i>${l}</button>`).join('');
+    const html = V[ecran]();
+    if (html !== rendu.html || ecran !== rendu.ecran) {
+      const avant = ecran === rendu.ecran && !lance ? new Map([...lignes()].map(([k, x]) => [k, x.getBoundingClientRect().top])) : null;
+      vue.className = ecran === 'maison' ? '' : 'seul'; vue.innerHTML = html; rendu = { html, ecran };
+      if (id && $('#saisie')) { const s = $('#saisie'); s.focus({ preventScroll: true }); s.setSelectionRange(sel, sel); }
+      if (avant) glissements(avant);
+    }
+    menu();
   }
+  let rendu = {}, lance = true;
+  function menu() {
+    if (!$('#bulle')) nav.innerHTML = `<i id="bulle"></i><button class="marque" data-a="logo" aria-label="Mémo">${logo(46).replace('class="logo"', 'class="lg"')}<b>Mémo</b></button>` + ONG.map(([k, l], i) => `${i === 2 ? `<button class="plus" data-a="plus" aria-label="Ajouter">${ic('plus', 28)}<span>Ajouter</span></button>` : ''}<button data-e="${k}"><i>${ic(k)}</i>${l}</button>`).join('');
+    nav.querySelectorAll('[data-e]').forEach((b) => {
+      const on = b.dataset.e === ecran; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+      if (on) { const c = grand.matches ? b : $('i', b), r = c.getBoundingClientRect(), n = nav.getBoundingClientRect(), u = $('#bulle'); u.style.width = c.offsetWidth + 'px'; u.style.height = c.offsetHeight + 'px'; u.style.transform = `translate(${r.left - n.left - nav.clientLeft}px,${r.top - n.top - nav.clientTop}px)`; }
+    });
+  }
+  addEventListener('resize', () => { if (Donnees.relie) menu(); });
   let tt = 0;
   function toast(m, annule) {
     const t = $('#toast'); clearTimeout(tt); t.textContent = m;
     if (annule) { const b = document.createElement('button'); b.textContent = 'Annuler'; b.onclick = () => { t.classList.remove('on'); annule(); }; t.append(b); }
-    if (dlg.open) dlg.append(t); else document.body.append(t);
+    if (dlg.open && !partant) dlg.append(t); else document.body.append(t);
     t.classList.add('on'); tt = setTimeout(() => t.classList.remove('on'), annule ? 5500 : 3200);
   }
 
@@ -160,8 +197,22 @@
   const RAP = { rdv: [['sem', '1 semaine avant'], ['2j', '2 jours avant'], ['veille', 'La veille'], ['2h', '2 h avant'], ['heure', 'À l’heure']], anniv: [['mois', '1 mois avant'], ['sem', '1 semaine avant'], ['2j', '2 jours avant'], ['veille', 'La veille'], ['jour', 'Le jour même']] };
   const DEF = { rdv: ['veille', '2h'], anniv: ['mois', 'sem', 'jour'] };
   let F = null;
-  const ouvreDlg = () => { if (!dlg.open) dlg.showModal(); };
-  const tete = (t) => `<div class="tete"><h2>${t}</h2><button type="button" class="rond" data-a="ferme" aria-label="Fermer">${ic('x', 20)}</button></div>`;
+  let partant = null;
+  const ouvreDlg = () => {
+    if (partant) { partant.cancel(); partant = null; dlg.classList.remove('part'); } else if (dlg.open) return;
+    if (!dlg.open) dlg.showModal();
+    anime(dlg, grand.matches ? [{ transform: 'translateY(18px) scale(.97)', opacity: 0 }, { transform: 'none', opacity: 1 }] : [{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: grand.matches ? 260 : 400 });
+    [...dlg.querySelectorAll('.puce, .tuile, .plat')].slice(0, 16).forEach((x, i) => anime(x, [{ opacity: 0, transform: 'scale(.86)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 110 + i * 18, easing: RESSORT }));
+  };
+  const range = () => { const t = $('#toast'); if (dlg.contains(t)) document.body.append(t); dlg.innerHTML = ''; dlg.className = ''; dlg.style.transform = ''; F = R = null; };
+  function ferme() {
+    if (!dlg.open || partant) return;
+    const de = dlg.style.transform || 'none', a = anime(dlg, [{ transform: de }, grand.matches ? { transform: 'translateY(12px) scale(.98)', opacity: 0 } : { transform: `translateY(${dlg.offsetHeight}px)` }], { duration: grand.matches ? 160 : 230, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+    if (!a) { dlg.close(); return range(); }
+    partant = a; dlg.classList.add('part'); a.onfinish = () => { partant = null; dlg.close(); range(); a.cancel(); };
+  }
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); ferme(); });
+  const tete = (t) => `<i class="poignee"></i><div class="tete"><h2>${t}</h2><button type="button" class="rond" data-a="ferme" aria-label="Fermer">${ic('x', 20)}</button></div>`;
   function plus() {
     const d = new Date(Date.now() + 864e5), t = { maison: 'rdv', anniv: 'anniv', courses: 'courses', taches: 'taches' }[ecran];
     F = { type: t, nom: '', date: d.getFullYear() + '-' + d2(d.getMonth() + 1) + '-' + d2(d.getDate()), heure: '15:00', jour: d.getDate(), mois: d.getMonth() + 1, naissance: '', idees: '', rappels: DEF[t] || [] }; fiche(1);
@@ -172,7 +223,7 @@
   }
   function fiche(focus) {
     const a = F.type === 'anniv', r = F.type === 'rdv', pl = { rdv: 'Dentiste', anniv: 'Prénom', courses: 'Article', taches: 'À faire' }[F.type], haut = $('.corps', dlg)?.scrollTop || 0;
-    dlg.setAttribute('aria-label', F.id ? 'Modifier' : 'Ajouter');
+    dlg.className = ''; dlg.setAttribute('aria-label', F.id ? 'Modifier' : 'Ajouter');
     dlg.innerHTML = `<form data-f="fiche" style="display:contents">${tete(F.id ? 'Modifier' : 'Ajouter')}<div class="corps">
       ${F.id ? '' : `<div class="seg">${[['rdv', 'Rendez-vous'], ['anniv', 'Anniversaire'], ['courses', 'Course'], ['taches', 'Tâche']].map(([k, l]) => `<button type="button" data-ty="${k}" aria-pressed="${k === F.type}">${l}</button>`).join('')}</div>`}
       <input class="champ" name="nom" maxlength="200" autocomplete="off" aria-label="Nom" placeholder="${pl}" value="${h(F.nom)}">
@@ -187,8 +238,8 @@
   function valide() {
     const er = (m) => { $('.err', dlg).textContent = m; }, nom = F.nom.trim();
     if (!nom) return er(F.type === 'anniv' ? 'Il manque le prénom.' : 'Il manque le nom.');
-    if (F.type === 'courses') { const r = ajouteCourses([nom]); dlg.close(); aller('courses'); if (r.deja.length) toast('Déjà dans ta liste'); return; }
-    if (F.type === 'taches') { Donnees.change([op('taches', Donnees.id(), { nom, fait: '', cree: cree() })]); dlg.close(); if (ecran !== 'maison') aller('taches'); return; }
+    if (F.type === 'courses') { const r = ajouteCourses([nom]); ferme(); aller('courses'); if (r.deja.length) toast('Déjà dans ta liste'); return; }
+    if (F.type === 'taches') { Donnees.change([op('taches', Donnees.id(), { nom, fait: '', cree: cree() })]); ferme(); if (ecran !== 'maison') aller('taches'); return; }
     const v = { type: F.type, nom, date: F.date, heure: F.heure, rappels: RAP[F.type].map((x) => x[0]).filter((k) => F.rappels.includes(k)).join(','), naissance: '', idees: '' };
     if (F.type === 'anniv') {
       const max = new Date(Date.UTC(2024, F.mois, 0)).getUTCDate(); if (+F.jour > max) return er(`Il n’y a que ${max} jours en ${MOIS[F.mois - 1]}.`);
@@ -198,7 +249,7 @@
       if (!/^\d{4}-\d\d-\d\d$/.test(F.date)) return er('Il manque la date.'); if (!F.heure) return er('Il manque l’heure.');
       if (F.date < auj()) return er('Cette date est déjà passée.');
     }
-    const neuf = !F.id; Donnees.change([op('dates', F.id || Donnees.id(), v)]); dlg.close(); toast(neuf ? (!v.rappels ? 'Ajouté' : (Donnees.etat.push?.appareils || []).length ? 'Ajouté, avec ses rappels' : 'Ajouté. Active les notifications sur l’accueil pour être prévenu.') : 'Enregistré');
+    const neuf = !F.id; Donnees.change([op('dates', F.id || Donnees.id(), v)]); ferme(); toast(neuf ? (!v.rappels ? 'Ajouté' : (Donnees.etat.push?.appareils || []).length ? 'Ajouté, avec ses rappels' : 'Ajouté. Active les notifications sur l’accueil pour être prévenu.') : 'Enregistré');
   }
 
   /* ---------- recos magiques ---------- */
@@ -208,7 +259,7 @@
   function magie() {
     const haut = $('.corps', dlg)?.scrollTop || 0, { racheter, souvent, base, repas, liste } = R.c, n = choisis().length;
     const puces = (l) => `<div class="puces">${l.map((x) => `<button class="puce" data-c="${h(x)}" aria-pressed="${R.choix.has(x)}">${h(x)}</button>`).join('')}</div>`;
-    dlg.setAttribute('aria-label', 'Recos magiques');
+    dlg.setAttribute('aria-label', 'Recos magiques'); dlg.className = 'mag';
     dlg.innerHTML = `${tete('Recos magiques')}<div class="corps">
       ${racheter.length ? `<section><div class="entete"><h3>Sûrement à racheter</h3><button class="lien" data-a="tout">Tout prendre</button></div><div class="tuiles">${racheter.map((x) => `<button class="tuile" data-c="${h(x.nom)}" aria-pressed="${R.choix.has(x.nom)}">${im(icone(x.nom, 'sac'), 32)}<span>${h(x.nom)}<small>il y a ${x.depuis} jour${x.depuis > 1 ? 's' : ''}</small></span></button>`).join('')}</div></section>` : ''}
       ${base.length ? `<section><h3 style="padding-bottom:10px">${souvent.length || racheter.length ? 'Les classiques' : 'Pour démarrer, les classiques'}</h3>${puces(base)}</section>` : ''}
@@ -220,32 +271,40 @@
   const bascule = (s, k) => { s.has(k) ? s.delete(k) : s.add(k); };
 
   /* ---------- gestes ---------- */
-  function aller(e) { ecran = e; saisie = ''; history.replaceState(null, '', e === 'maison' ? location.pathname + location.search : '#' + e); rend(); scrollTo(0, 0); }
+  const rebond = (el) => anime(el, [{ transform: 'scale(.9)' }, { transform: 'scale(1.05)' }, { transform: 'none' }], { duration: 280 });
+  const cible = (k, v) => [...dlg.querySelectorAll(`[data-${k}]`)].filter((x) => x.dataset[k] === v);
+  function aller(e) {
+    const de = ecran, rang = (x) => ONG.findIndex((o) => o[0] === x);
+    if (e === de && scrollY > 0) return scrollTo({ top: 0, behavior: calme.matches ? 'auto' : 'smooth' });
+    ecran = e; saisie = ''; history.replaceState(null, '', e === 'maison' ? location.pathname + location.search : '#' + e); rend(); scrollTo(0, 0);
+    if (e !== de) entree(rang(e) > rang(de) ? 34 : -34);
+  }
   document.addEventListener('click', (e) => {
-    if (e.target === dlg) { const r = dlg.getBoundingClientRect(); if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) dlg.close(); return; }
+    if (e.target === dlg) { const r = dlg.getBoundingClientRect(); if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) ferme(); return; }
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-    if (d.e) return aller(d.e);
+    if (d.e) { joue($('svg', b)); return aller(d.e); }
+    if (d.a === 'plus' || d.a === 'magie') joue($('.i-' + d.a, b));
     if (d.ty) { F.type = d.ty; F.rappels = DEF[d.ty] || []; return fiche(); }
-    if (d.r) { F.rappels = F.rappels.includes(d.r) ? F.rappels.filter((x) => x !== d.r) : [...F.rappels, d.r]; b.setAttribute('aria-pressed', F.rappels.includes(d.r)); return; }
-    if (d.c) { bascule(R.choix, d.c); return magie(); }
-    if (d.i) { bascule(R.chez, Recos.net(d.i)); return magie(); }
+    if (d.r) { F.rappels = F.rappels.includes(d.r) ? F.rappels.filter((x) => x !== d.r) : [...F.rappels, d.r]; b.setAttribute('aria-pressed', F.rappels.includes(d.r)); rebond(b); return; }
+    if (d.c) { bascule(R.choix, d.c); magie(); return cible('c', d.c).forEach(rebond); }
+    if (d.i) { bascule(R.chez, Recos.net(d.i)); magie(); return cible('i', d.i).forEach(rebond); }
     if (d.a === 'sup') { e.preventDefault(); const l = b.closest('.li'); return supprime(l.dataset.t, l.dataset.id); }
     ({
-      plus, ferme: () => dlg.close(), ouvre: () => modifie(d.id), magie: ouvreMagie, finir,
+      plus, ferme: () => ferme(), ouvre: () => modifie(d.id), magie: ouvreMagie, finir,
       notif: () => { try { localStorage.removeItem('memo.sansnotif'); } catch {} N.active_(); }, essai: () => N.test(),
       sansnotif: () => { try { localStorage.setItem('memo.sansnotif', '1'); } catch {} rend(); },
       google: () => toast('Celui-ci vient de Google Agenda : c’est là-bas qu’il se modifie.'),
       prend: () => { ajouteCourses([d.n]); saisie = ''; rend(); const s = $('#saisie'); if (s) { s.value = ''; s.focus(); } },
-      supDate: () => { const id = F.id; dlg.close(); supprime('dates', id); },
+      supDate: () => { const id = F.id; ferme(); supprime('dates', id); },
       tout: () => { const l = R.c.racheter.map((x) => x.nom), t = l.every((n) => R.choix.has(n)); l.forEach((n) => t ? R.choix.delete(n) : R.choix.add(n)); magie(); },
-      encore: () => { R.nb += 4; magie(); },
-      ajMagie: () => { const r = ajouteCourses(choisis()); dlg.close(); toast(r.n + (r.n > 1 ? ' articles ajoutés' : ' article ajouté')); }
+      encore: () => { const n = R.nb; R.nb += 4; magie(); [...dlg.querySelectorAll('.plat')].slice(n).forEach((x, i) => anime(x, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: i * 40 })); }, logo: () => joue($('.lg', nav)),
+      ajMagie: () => { const r = ajouteCourses(choisis()); ferme(); toast(r.n + (r.n > 1 ? ' articles ajoutés' : ' article ajouté')); }
     })[d.a]?.();
   });
   document.addEventListener('change', (e) => {
     const c = e.target;
-    if (c.dataset.p) { bascule(R.plats, c.dataset.p); return magie(); }
-    if ('coche' in c.dataset) { const l = c.closest('.li'); coche(l.dataset.t, l.dataset.id, c.checked); }
+    if (c.dataset.p) { const p = c.dataset.p; bascule(R.plats, p); magie(); const x = cible('p', p)[0]; rebond(x); const g = x.closest('.plat').nextElementSibling; if (R.plats.has(p) && g) [...g.children].forEach((y, i) => anime(y, [{ opacity: 0, transform: 'translateY(-10px) scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: i * 40, easing: RESSORT })); return; }
+    if ('coche' in c.dataset) { const l = c.closest('.li'); const { t, id } = l.dataset; coche(t, id, c.checked); const n = lignes().get(t + id); if (n) anime($('input', n), [{ transform: 'scale(.7)' }, { transform: 'scale(1.18)' }, { transform: 'none' }], { duration: 340 }); }
   });
   document.addEventListener('input', (e) => {
     const c = e.target; if (c.id === 'saisie') { saisie = c.value; if (ecran === 'courses') rend(); } else if (c.name && F) { F[c.name] = c.name === 'naissance' ? c.value.replace(/\D/g, '') : c.value; if (c.name === 'naissance') c.value = F.naissance; }
@@ -253,7 +312,7 @@
   document.addEventListener('submit', async (e) => {
     e.preventDefault(); const f = e.target;
     if (f.dataset.f === 'fiche') return valide();
-    if (f.dataset.f === 'lien') { const b = $('.btn', f); b.disabled = true; b.textContent = 'Connexion…'; $('.err', f).textContent = ''; const er = await Donnees.relier($('#lien').value); if (er) { $('.err', f).textContent = er; b.disabled = false; b.textContent = 'Relier'; } else { rend(); N.verifie(); } return; }
+    if (f.dataset.f === 'lien') { const b = $('.btn', f); b.disabled = true; b.textContent = 'Connexion…'; $('.err', f).textContent = ''; const er = await Donnees.relier($('#lien').value); if (er) { $('.err', f).textContent = er; b.disabled = false; b.textContent = 'Relier'; } else { rend(); entree(0, 26); N.verifie(); } return; }
     const n = saisie.trim(); if (!n) return; saisie = ''; $('#saisie').value = '';
     if (f.dataset.f === 'courses') { const r = ajouteCourses([n]); if (!r.n) { rend(); toast('Déjà dans ta liste'); } } else Donnees.change([op('taches', Donnees.id(), { nom: n[0].toUpperCase() + n.slice(1), fait: '', cree: cree() })]);
   });
@@ -264,14 +323,24 @@
     if (!glisse) return; const dx = e.clientX - glisse.x; if (!glisse.ok) { if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(e.clientY - glisse.y)) return; glisse.ok = true; }
     glisse.dx = Math.min(0, Math.max(-140, dx)); glisse.g.style.transform = `translateX(${glisse.dx}px)`;
   });
-  const fin = (e) => { if (!glisse) return; const s = glisse; glisse = null; if (s.ok) { bloque = Date.now(); const l = s.g.closest('.li'); if (e.type === 'pointerup' && s.dx < -88) return supprime(l.dataset.t, l.dataset.id); s.g.style.transition = 'transform .25s'; s.g.style.transform = ''; } if (s.apres) setTimeout(rend, 0); };
+  const fin = (e) => { if (!glisse) return; const s = glisse; glisse = null; if (s.ok) { bloque = Date.now(); const l = s.g.closest('.li'); if (e.type === 'pointerup' && s.dx < -88) { const a = anime(s.g, [{ transform: `translateX(${s.dx}px)` }, { transform: 'translateX(-100%)' }], { duration: 170, fill: 'forwards' }), f = () => supprime(l.dataset.t, l.dataset.id); return a ? (a.onfinish = f) : f(); } s.g.style.transition = 'transform .25s'; s.g.style.transform = ''; } if (s.apres) setTimeout(rend, 0); };
   document.addEventListener('pointerup', fin); document.addEventListener('pointercancel', fin);
   document.addEventListener('click', (e) => { if (Date.now() - bloque < 350 && e.target.closest('.li')) { e.preventDefault(); e.stopPropagation(); } }, true);
-  dlg.addEventListener('close', () => { const t = $('#toast'); if (dlg.contains(t)) document.body.append(t); dlg.innerHTML = ''; F = R = null; });
+  // Tirer la fiche vers le bas pour la fermer
+  let tire = null;
+  dlg.addEventListener('pointerdown', (e) => { if (!grand.matches && e.target.closest('.tete') && !e.target.closest('button')) { tire = { y: e.clientY, d: 0 }; dlg.setPointerCapture(e.pointerId); } });
+  dlg.addEventListener('pointermove', (e) => { if (tire) { tire.d = Math.max(0, e.clientY - tire.y); dlg.style.transform = `translateY(${tire.d}px)`; } });
+  const lache = () => { if (!tire) return; const d = tire.d; tire = null; if (d > 90) return ferme(); if (d) { anime(dlg, [{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 260 }); dlg.style.transform = ''; } };
+  dlg.addEventListener('pointerup', lache); dlg.addEventListener('pointercancel', lache);
 
   let jour = auj(); setInterval(() => { if (auj() !== jour) { jour = auj(); rend(); } }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && Donnees.relie) { rend(); N.verifie(); } });
   Donnees.surChange(rend, (m) => toast(m));
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+  // Écran de lancement : les lignes tombent, puis l'accueil arrive
   rend(); if (Donnees.relie) Donnees.synchro().then(N.verifie);
+  const splash = $('#splash'), debut = performance.now();
+  (document.fonts ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]) : Promise.resolve()).then(() => new Promise((r) => setTimeout(r, calme.matches ? 0 : Math.max(0, 1150 - (performance.now() - debut))))).then(() => {
+    splash.classList.add('off'); lance = false; if (Donnees.relie) { menu(); entree(0, 26); } requestAnimationFrame(() => document.body.classList.add('pret')); setTimeout(() => splash.remove(), 350);
+  });
 })();

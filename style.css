@@ -1,4 +1,4 @@
-:root{--ink:#1C1A14;--mute:#5F5C55;--bg:#F5F5F4;--line:#E7E6E2;--rouge:#FFA39B;--clair:#FFDAD6;--num:"Bricolage Grotesque",-apple-system,sans-serif}
+:root{--ink:#1C1A14;--mute:#5F5C55;--bg:#F5F5F4;--line:#E7E6E2;--rouge:#FFA39B;--clair:#FFDAD6;--lavande:#D3C6FF;--num:"Bricolage Grotesque",-apple-system,sans-serif}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -51,7 +51,7 @@ dialog .champ{background:var(--bg)}
 .champ::placeholder{color:var(--mute);opacity:1}
 select.champ{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Cpath d='M5 8l5 5 5-5' fill='none' stroke='%231C1A14' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:32px}
 input[type=date].champ,input[type=time].champ{-webkit-appearance:none;appearance:none;display:block;line-height:52px}
-.magie{width:100%;min-height:76px;padding:12px 20px;border-radius:24px;background:var(--rouge);display:flex;align-items:center;gap:14px;font-size:15px;line-height:1.35}
+.magie{width:100%;min-height:76px;padding:12px 20px;border-radius:24px;background:var(--lavande);display:flex;align-items:center;gap:14px;font-size:15px;line-height:1.35}
 .magie span{flex:1}.magie b{display:block;font:700 20px/1.25 var(--num)}
 .btn{width:100%;min-height:54px;border-radius:27px;background:var(--ink);color:#fff;font-size:17px;font-weight:600;text-align:center;padding:0 20px}
 .btn:disabled{opacity:.45}
@@ -65,7 +65,8 @@ main .puce{background:#fff}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:5;display:grid;grid-template-columns:1fr 1fr 64px 1fr 1fr;align-items:center;justify-items:center;max-width:none}
 nav button{min-height:54px;font-size:12px;font-weight:600;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px}
 nav button i{display:grid;place-items:center;width:54px;height:32px;border-radius:16px;transition:background-color .2s}
-nav .on{color:var(--ink)}nav .on i{background:var(--rouge)}
+nav .on{color:var(--ink)}
+nav button{position:relative}#bulle{position:absolute;left:0;top:0;border-radius:16px;background:var(--rouge)}.pret #bulle{transition:transform .42s cubic-bezier(.34,1.35,.5,1)}
 nav .plus{width:56px;height:56px;min-height:0;border-radius:28px;background:var(--ink);color:#fff;justify-content:center;order:0}
 nav .plus span,nav .marque{display:none}
 dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:520px;max-height:92dvh;border-radius:30px 30px 0 0;background:#fff;color:var(--ink);overflow:hidden}
@@ -100,9 +101,9 @@ main.seul>*{max-width:640px}
 nav{top:0;right:auto;width:248px;border-top:0;border-right:1px solid var(--line);padding:26px 18px;display:flex;flex-direction:column;align-items:stretch;gap:6px}
 nav button{flex-direction:row;gap:14px;min-height:50px;padding:0 16px;font-size:16px;border-radius:16px}
 nav button i{width:auto;height:auto;background:none!important}
-nav .on{background:var(--rouge)}nav button:not(.on):not(.plus):hover{background:#ECEBE7}
+nav button:not(.on):not(.plus):not(.marque):hover{background:#ECEBE7}
 nav .plus{order:9;margin-top:auto;width:100%;height:54px;border-radius:27px;font-size:16px;gap:10px}nav .plus span{display:inline}
-nav .marque{display:flex;align-items:center;gap:12px;padding:0 6px 22px;font:800 28px/1 var(--num);letter-spacing:-.02em}
+nav .marque{display:flex;color:var(--ink);min-height:0;align-items:center;gap:12px;padding:0 6px 22px;font:800 28px/1 var(--num);letter-spacing:-.02em}
 .top .logo{display:none}
 dialog{margin:auto;border-radius:30px;max-width:480px;max-height:88vh}
 #toast{bottom:34px;left:calc(50% + 124px)}
@@ -113,4 +114,24 @@ dialog{margin:auto;border-radius:30px;max-width:480px;max-height:88vh}
 }
 .sansnav nav{display:none}
 @media(max-width:360px){.trio{grid-template-columns:.8fr 1.3fr .9fr}h1{font-size:26px}.seg{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.mag .puce[aria-pressed=true],.mag .tuile[aria-pressed=true]{background:var(--lavande)}
+.puce,.tuile{transition:transform .18s cubic-bezier(.22,1,.36,1),background-color .2s,color .2s}
+#splash{position:fixed;inset:0;z-index:20;background:var(--rouge);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;transition:opacity .3s}
+#splash.off{opacity:0;pointer-events:none}#splash svg{overflow:visible}#splash p{font:800 46px/1 var(--num);letter-spacing:-.03em}
+#splash .l{animation:tombe .42s cubic-bezier(.45,0,.7,.6) backwards}#splash .l:nth-child(2){animation-delay:.2s}#splash .l:nth-child(1){animation-delay:.4s}
+@keyframes tombe{from{transform:translateY(-60vh)}}
+#splash p{animation:monte .5s cubic-bezier(.22,1,.36,1) .35s backwards}@keyframes monte{from{transform:translateY(16px);opacity:0}}
+nav svg,.magie svg{overflow:visible}nav svg.joue,.lg.joue .l,nav svg path{transform-box:fill-box}
+.i-maison.joue{transform-origin:50% 100%;animation:pousse .5s cubic-bezier(.34,1.6,.5,1)}@keyframes pousse{0%{transform:scaleY(.4)}}
+.i-anniv.joue{animation:saute .55s cubic-bezier(.34,1.4,.5,1)}@keyframes saute{35%{transform:translateY(-6px) rotate(-7deg)}70%{transform:translateY(1px) scaleY(.92)}}
+.i-courses.joue{transform-origin:50% 0;animation:balance .7s ease-in-out}@keyframes balance{15%{transform:rotate(17deg)}35%{transform:rotate(-14deg)}55%{transform:rotate(9deg)}75%{transform:rotate(-5deg)}}
+.i-taches.joue path:last-child{stroke-dasharray:1;animation:trace .5s cubic-bezier(.4,0,.2,1) .05s backwards}@keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.i-plus.joue{animation:tour .5s cubic-bezier(.34,1.4,.5,1)}@keyframes tour{from{transform:rotate(-180deg)}}
+.i-magie path{transform-box:fill-box;transform-origin:50% 50%}.i-magie.joue path{animation:brille .7s cubic-bezier(.34,1.5,.5,1) .25s backwards}.i-magie.joue path:last-child{animation-delay:.45s}@keyframes brille{from{transform:scale(0) rotate(-90deg)}}
+.lg .l{transform-box:fill-box}.lg.joue .l{animation:pose .5s cubic-bezier(.34,1.5,.5,1) backwards}.lg.joue .l:nth-child(2){animation-delay:.08s}.lg.joue .l:nth-child(3){animation-delay:.16s}@keyframes pose{from{transform:translateX(-60%);opacity:0}}
+.poignee{display:block;width:42px;height:5px;border-radius:3px;background:var(--line);margin:9px auto -6px;flex:none}.tete{touch-action:none}
+dialog::backdrop{animation:voile .3s}dialog.part::backdrop{opacity:0;transition:opacity .22s}@keyframes voile{from{opacity:0}}
+.barres i{transform-origin:left}
+@media(min-width:900px){.poignee{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
