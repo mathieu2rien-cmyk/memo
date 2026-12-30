@@ -1,0 +1,234 @@
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), vue = $('#vue'), dlg = $('#dlg'), nav = $('#nav');
+  const h = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+  const T = { maison: 'M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.500h-13A1.5 1.5 0 0 1 4 19z', anniv: 'M5 20v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M3 20h18M12 11V8M12 4v.5M5 15.5c2.3 2 4.7 2 7 0s4.7-2 7 0', courses: 'M4 9h16l-1.8 11H5.800zM8 9l3-5M16 9l-3-5', taches: 'M12 3.500a8.500 8.500 0 1 0 0 17a8.500 8.500 0 1 0 0-17M8.300 12.300l2.600 2.600 4.900-5.400', plus: 'M12 5v14M5 12h14', x: 'M6 6l12 12M18 6L6 18', fl: 'M9 5l7 7-7 7', magie: 'M10 4l1.700 4.800L16.500 10.500l-4.800 1.700L10 17l-1.700-4.800L3.500 10.500l4.800-1.700zM18 14l.9 2.600 2.600.9-2.600.9L18 21l-.9-2.600-2.600-.9 2.600-.9z', bin: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13' };
+  const ic = (k, z = 24) => `<svg class="t" width="${z}" height="${z}" viewBox="0 0 24 24" aria-hidden="true"><path d="${T[k]}"/></svg>`;
+  const im = (k, z = 26) => `<svg class="p" width="${z}" height="${z}" aria-hidden="true"><use href="#s-${k}"/></svg>`;
+  const logo = (z) => `<svg class="logo" width="${z}" height="${z}" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="34" fill="#FFA39B"/><g fill="#1C1A14"><circle cx="32.500" cy="34.500" r="8.500" fill="#fff"/><rect x="47" y="26" width="49" height="17" rx="8.500"/><circle cx="32.500" cy="60" r="8.500"/><rect x="47" y="51.500" width="49" height="17" rx="8.500"/><circle cx="32.500" cy="85.500" r="8.500"/><rect x="47" y="77" width="34" height="17" rx="8.500"/></g></svg>`;
+  const MOTS = [['anniversaire', 'cadeau'], ['cadeau', 'cadeau'], ['dentiste', 'dent'], ['diner', 'assiette'], ['dejeuner', 'assiette'], ['resto', 'assiette'], ['restaurant', 'assiette'], ['brunch', 'assiette'], ['steak', 'steak'], ['viande', 'steak'], ['boeuf', 'steak'], ['jambon', 'steak'], ['poulet', 'poulet'], ['dinde', 'poulet'], ['pate', 'pates'], ['spaghetti', 'pates'], ['riz', 'riz'], ['avoine', 'riz'], ['sauce', 'sauce'], ['tomate', 'sauce'], ['lait', 'lait'], ['oeuf', 'oeuf'], ['banane', 'banane'], ['pain', 'pain'], ['tortilla', 'pain'], ['cafe', 'cafe'], ['the', 'cafe'], ['emmental', 'fromage'], ['fromage', 'fromage'], ['cheddar', 'fromage'], ['mozzarella', 'fromage'], ['thon', 'thon'], ['saumon', 'thon'], ['poisson', 'thon'], ['yaourt', 'yaourt'], ['skyr', 'yaourt'], ['creme', 'yaourt']];
+  const icone = (n, d) => { const t = Recos.net(n).split(' '); const m = MOTS.find((x) => t.some((w) => w === x[0])); return m ? m[1] : d; };
+
+  /* ---------- dates ---------- */
+  const d2 = (n) => String(n).padStart(2, '0');
+  const auj = () => { const d = new Date(); return d.getFullYear() + '-' + d2(d.getMonth() + 1) + '-' + d2(d.getDate()); };
+  const jours = (d) => Math.round((Date.parse(d) - Date.parse(auj())) / 864e5);
+  const fmt = (d, o) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', ...o }).format(new Date(d + 'T00:00:00Z')).replace(/(^| )1 (?=[a-zéû])/, '$11er ');
+  const long = (d) => fmt(d, { weekday: 'long', day: 'numeric', month: 'long', ...(d.slice(0, 4) !== auj().slice(0, 4) && jours(d) > 330 ? { year: 'numeric' } : {}) });
+  const hr = (x) => { const [a, b] = x.split(':'); return +a + ' h' + (b === '00' ? '' : ' ' + b); };
+  const jj = (n) => n === 0 ? 'Jour J' : 'J-' + n;
+  const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  const bissextile = (a) => a % 4 === 0 && (a % 100 !== 0 || a % 400 === 0);
+  const prochain = (md) => { const a = +auj().slice(0, 4), f = (y) => y + '-' + (md === '02-29' && !bissextile(y) ? '02-28' : md); return f(a) >= auj() ? f(a) : f(a + 1); };
+  const annivs = () => Object.entries(Donnees.etat.dates).filter(([, x]) => x.type === 'anniv').map(([id, x]) => { const d = prochain(x.date), n = jours(d), age = x.naissance ? +d.slice(0, 4) - +x.naissance : 0; return { id, x, d, n, age, info: (age > 0 ? age + ' an' + (age > 1 ? 's' : '') + ' le ' : 'Le ') + fmt(d, { day: 'numeric', month: 'long' }) }; }).sort((a, b) => a.n - b.n || a.x.nom.localeCompare(b.x.nom));
+  const de = (n) => (/^[aeiouyhàâéèêëîïôöûü]/i.test(n) ? 'd’' : 'de ') + n;
+  const avenir = () => annivs().map((a) => ({ id: a.id, t: 'Anniversaire ' + de(a.x.nom), d: a.d, h: '', an: true, ic: 'cadeau' }))
+    .concat(Object.entries(Donnees.etat.dates).filter(([, x]) => x.type !== 'anniv').map(([id, x]) => ({ id, t: x.nom, d: x.date, h: x.heure, ic: icone(x.nom, 'epingle') })),
+      (Donnees.etat.agenda || []).map((x) => ({ t: x.nom, d: x.date, h: x.heure, ic: icone(x.nom, 'epingle'), g: true })))
+    .filter((e) => jours(e.d) >= 0).sort((a, b) => (a.d + a.h).localeCompare(b.d + b.h));
+  const infoDate = (e) => { const x = long(e.d) + (e.h ? ' à ' + hr(e.h) : ''); return x[0].toUpperCase() + x.slice(1); };
+
+  /* ---------- écrans ---------- */
+  let ecran = ['anniv', 'courses', 'taches'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'maison', saisie = '';
+  const idees = (t) => t.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const m = /^(.*?)[\s,:-]*?(\d+(?:[.,]\d{1,2})?)\s*(?:€|euros?)$/i.exec(l); return m && m[1].trim() ? { n: m[1].trim(), p: m[2].replace('.', ',') + ' €' } : { n: l, p: '' }; });
+  const article = (id, x, t, z) => `<div class="li${x.fait ? ' fait' : ''}" data-t="${t}" data-id="${h(id)}"><div class="bin">${ic('bin')}</div><label class="gl"><input type="checkbox" data-coche ${x.fait ? 'checked' : ''}><span>${h(x.nom)}</span>${z ? im(icone(x.nom, 'sac')) : ''}<button class="sup" data-a="sup" aria-label="Supprimer ${h(x.nom)}">${ic('bin', 20)}</button></label></div>`;
+  const parDate = (t, f) => Object.entries(Donnees.etat[t]).filter(([, x]) => f(x)).sort((a, b) => String(b[1].cree).localeCompare(String(a[1].cree)));
+  const listeCourses = () => parDate('courses', (x) => !x.fait).concat(parDate('courses', (x) => x.fait));
+  const enSursis = new Map(); // tâches cochées, encore visibles quelques secondes
+  const aFaire = () => parDate('taches', (x) => !x.fait).concat(parDate('taches', (x) => x.fait).filter(([id]) => enSursis.has(id))).sort((a, b) => String(b[1].cree).localeCompare(String(a[1].cree)));
+  const cAFaire = () => { const l = aFaire(); return l.length ? `<section class="carte"><h2>À faire</h2>${l.map(([id, x]) => article(id, x, 'taches')).join('')}</section>` : ''; };
+  const cCourses = () => { const l = listeCourses(); return `<section class="carte mac"><h2>Courses</h2>${l.length ? l.map(([id, x]) => article(id, x, 'courses', 1)).join('') : '<p class="vide">Ta liste est vide.</p>'}</section>`; };
+  const cMagie = (c = '') => `<button class="magie ${c}" data-a="magie">${ic('magie', 30)}<span><b>Recos magiques</b>Ce que tu rachètes d’habitude</span>${ic('fl', 22)}</button>`;
+  const ligneDate = (e) => `<button class="date" ${e.g ? 'data-a="google"' : `data-a="ouvre" data-id="${h(e.id)}"`}><span class="ic${e.an ? ' an' : ''}">${im(e.ic)}</span><span class="x"><b>${h(e.t)}</b><small>${infoDate(e)}</small></span><span class="j">${jj(jours(e.d))}</span></button>`;
+  const statut = () => Donnees.hors ? `<span class="etat">Hors connexion${Donnees.attente ? '<br>changements gardés ici' : ''}</span>` : '';
+  const titre = (t, l) => `<header class="top">${l ? logo(44) : ''}<h1>${t}</h1>${statut()}</header>`;
+
+  const V = {
+    maison() {
+      const l = avenir(), p = l[0], n = p ? jours(p.d) : 0, mot = p && (n === 0 ? (p.h ? hr(p.h) : 'Jour J') : n === 1 ? 'Demain' : '');
+      const hero = p ? `<button class="hero" ${p.g ? 'data-a="google"' : `data-a="ouvre" data-id="${h(p.id)}"`}><span class="s">${n === 0 ? 'Aujourd’hui' : 'Prochaine date'}</span><span class="g${mot && mot !== 'Jour J' ? ' mot' : ''}">${mot || jj(n)}</span><b>${h(p.t)}</b><small>${infoDate(p)}</small>${n > 1 && n <= 14 ? `<span class="barres" aria-hidden="true">${'<i></i>'.repeat(n)}</span>` : ''}</button>`
+        : `<button class="hero" data-a="plus"><span class="s">Prochaine date</span><span class="g mot">Rien de prévu</span><small>Touche ici pour ajouter un rendez-vous ou un anniversaire.</small></button>`;
+      const suite = l.slice(1);
+      return titre('À venir', 1) + `<div class="gr"><div class="col">${hero}<div class="col tel">${cAFaire()}</div>${suite.length ? `<section class="carte"><h2>Ensuite</h2>${suite.slice(0, 30).map(ligneDate).join('')}</section>` : ''}</div><div class="col mac">${cAFaire()}${cCourses()}${cMagie()}</div></div>`;
+    },
+    anniv() {
+      const l = annivs(), p = l[0]; if (!p) return titre('Anniversaires') + `<button class="hero" data-a="plus"><span class="g mot">Aucun pour l’instant</span><small>Touche ici pour ajouter le premier.</small></button>`;
+      const i = idees(p.x.idees);
+      return titre('Anniversaires') + `<button class="hero a" data-a="ouvre" data-id="${h(p.id)}"><span class="duo"><span>${h(p.x.nom)}</span><span>${jj(p.n)}</span></span><small>${p.info}</small><span class="idees">${i.length ? 'Idées cadeaux' : 'Ajouter une idée cadeau'}${i.map((x) => `<span class="idee"><span>${h(x.n)}</span><span>${h(x.p)}</span></span>`).join('')}</span></button>`
+        + (l.length > 1 ? `<section class="carte anniv">${l.slice(1).map((a) => `<button class="date" data-a="ouvre" data-id="${h(a.id)}"><span class="x"><b>${h(a.x.nom)}</b><small>${a.info}</small></span><span class="j">${jj(a.n)}</span></button>`).join('')}</section>` : '');
+    },
+    courses() {
+      const l = listeCourses(), s = Recos.suggere(saisie, Donnees.etat.historique, Donnees.etat.courses, auj());
+      return titre('Courses') + `<form data-f="courses"><input class="champ" id="saisie" autocomplete="off" enterkeyhint="done" maxlength="120" aria-label="Ajouter un article" placeholder="Ajouter un article" value="${h(saisie)}"></form>${s.length ? `<div class="puces">${s.map((n) => `<button class="puce" data-a="prend" data-n="${h(n)}">${h(n)}</button>`).join('')}</div>` : ''}${cMagie()}`
+        + (l.length ? `<section class="carte">${l.map(([id, x]) => article(id, x, 'courses', 1)).join('')}</section>` : '<p class="vide" style="padding:8px 4px">Ta liste est vide.</p>') + (l.some(([, x]) => x.fait) ? '<button class="btn" data-a="finir">Courses terminées</button>' : '');
+    },
+    taches() {
+      const l = aFaire(), lim = Date.now() - 30 * 864e5, f = Object.entries(Donnees.etat.taches).filter(([id, x]) => x.fait && !enSursis.has(id) && Date.parse(x.fait) > lim).sort((a, b) => b[1].fait.localeCompare(a[1].fait));
+      return titre('Tâches') + `<form data-f="taches"><input class="champ" id="saisie" autocomplete="off" enterkeyhint="done" maxlength="200" aria-label="Ajouter une tâche" placeholder="Ajouter une tâche" value="${h(saisie)}"></form>`
+        + (l.length ? `<section class="carte">${l.map(([id, x]) => article(id, x, 'taches')).join('')}</section>` : '<p class="vide" style="padding:8px 4px">Rien à faire.</p>') + (f.length ? `<section class="carte"><h2>Terminées</h2>${f.map(([id, x]) => article(id, x, 'taches')).join('')}</section>` : '');
+    }
+  };
+  const ONG = [['maison', 'Accueil'], ['anniv', 'Anniversaires'], ['courses', 'Courses'], ['taches', 'Tâches']];
+  function rend() {
+    document.body.classList.toggle('sansnav', !Donnees.relie);
+    if (!Donnees.relie) { if (!$('#lien')) { vue.className = 'accueil'; vue.innerHTML = `${logo(120)}<h1>Mémo</h1><form data-f="lien"><label for="lien">Colle ton lien secret pour relier Mémo à ton compte Google.</label><input class="champ" id="lien" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/…"><button class="btn">Relier</button><p class="err" role="alert"></p></form>`; } return; }
+    if (glisse) { glisse.apres = true; return; }
+    const a = document.activeElement, id = a && a.id === 'saisie', sel = id && a.selectionStart;
+    vue.className = ecran === 'maison' ? '' : 'seul'; vue.innerHTML = V[ecran]();
+    if (id && $('#saisie')) { const s = $('#saisie'); s.focus({ preventScroll: true }); s.setSelectionRange(sel, sel); }
+    nav.innerHTML = `<div class="marque">${logo(46).replace('class="logo"', '')}Mémo</div>` + ONG.map(([k, l], i) => `${i === 2 ? `<button class="plus" data-a="plus" aria-label="Ajouter">${ic('plus', 28)}<span>Ajouter</span></button>` : ''}<button data-e="${k}" class="${k === ecran ? 'on' : ''}" ${k === ecran ? 'aria-current="page"' : ''}><i>${ic(k)}</i>${l}</button>`).join('');
+  }
+  let tt = 0;
+  function toast(m, annule) {
+    const t = $('#toast'); clearTimeout(tt); t.textContent = m;
+    if (annule) { const b = document.createElement('button'); b.textContent = 'Annuler'; b.onclick = () => { t.classList.remove('on'); annule(); }; t.append(b); }
+    if (dlg.open) dlg.append(t); else document.body.append(t);
+    t.classList.add('on'); tt = setTimeout(() => t.classList.remove('on'), annule ? 5500 : 3200);
+  }
+
+  /* ---------- actions ---------- */
+  const op = (t, id, v) => ({ t, id, v });
+  const cree = () => new Date().toISOString();
+  function ajouteCourses(noms) {
+    const ops = [], deja = [];
+    let k = noms.length;
+    noms.forEach((n) => {
+      const nom = n.trim().replace(/\s+/g, ' ').slice(0, 120); if (!nom) return; const joli = nom[0].toUpperCase() + nom.slice(1), c = Recos.net(nom);
+      const e = Object.entries(Donnees.etat.courses).find(([, x]) => Recos.net(x.nom) === c);
+      if (e && !e[1].fait) { deja.push(e[1].nom); return; }
+      if (ops.some((o) => Recos.net(o.v.nom) === c)) return;
+      ops.push(op('courses', e ? e[0] : Donnees.id(), { nom: e ? e[1].nom : joli, fait: '', cree: new Date(Date.now() + k--).toISOString() }));
+    });
+    if (ops.length) Donnees.change(ops);
+    return { n: ops.length, deja };
+  }
+  function coche(t, id, on) {
+    const x = Donnees.etat[t][id]; if (!x) return;
+    if (t === 'courses') { Donnees.change([op(t, id, { ...x, fait: on ? '1' : '' })]); return; }
+    clearTimeout(enSursis.get(id)); enSursis.delete(id);
+    if (on) { enSursis.set(id, setTimeout(() => { enSursis.delete(id); rend(); }, 4000)); toast('Tâche terminée', () => coche(t, id, false)); }
+    Donnees.change([op(t, id, { ...x, fait: on ? cree() : '' })]);
+  }
+  function supprime(t, id) { const x = Donnees.etat[t][id]; if (!x) return; Donnees.change([op(t, id, null)]); toast('« ' + x.nom + ' » supprimé', () => Donnees.change([op(t, id, x)])); }
+  function finir() {
+    const f = Object.entries(Donnees.etat.courses).filter(([, x]) => x.fait), histo = f.map(([, x]) => op('historique', Donnees.id(), { date: auj(), nom: x.nom }));
+    Donnees.change([...histo, ...f.map(([id]) => op('courses', id, null))]);
+    toast(f.length + (f.length > 1 ? ' articles rangés' : ' article rangé') + ' dans ton historique', () => Donnees.change([...f.map(([id, x]) => op('courses', id, x)), ...histo.map((o) => op('historique', o.id, null))]));
+  }
+
+  /* ---------- fiche : ajouter ou modifier ---------- */
+  const RAP = { rdv: [['sem', '1 semaine avant'], ['2j', '2 jours avant'], ['veille', 'La veille'], ['2h', '2 h avant'], ['10m', '10 min avant']], anniv: [['mois', '1 mois avant'], ['sem', '1 semaine avant'], ['2j', '2 jours avant'], ['veille', 'La veille'], ['jour', 'Le jour même']] };
+  const DEF = { rdv: ['veille', '2h'], anniv: ['mois', 'sem', 'jour'] };
+  let F = null;
+  const ouvreDlg = () => { if (!dlg.open) dlg.showModal(); };
+  const tete = (t) => `<div class="tete"><h2>${t}</h2><button type="button" class="rond" data-a="ferme" aria-label="Fermer">${ic('x', 20)}</button></div>`;
+  function plus() {
+    const d = new Date(Date.now() + 864e5), t = { maison: 'rdv', anniv: 'anniv', courses: 'courses', taches: 'taches' }[ecran];
+    F = { type: t, nom: '', date: d.getFullYear() + '-' + d2(d.getMonth() + 1) + '-' + d2(d.getDate()), heure: '15:00', jour: d.getDate(), mois: d.getMonth() + 1, naissance: '', idees: '', rappels: DEF[t] || [] }; fiche(1);
+  }
+  function modifie(id) {
+    const x = Donnees.etat.dates[id]; if (!x) return; const a = x.type === 'anniv';
+    F = { id, type: x.type, nom: x.nom, date: a ? auj() : x.date, heure: x.heure, jour: a ? +x.date.slice(3) : 1, mois: a ? +x.date.slice(0, 2) : 1, naissance: x.naissance, idees: x.idees, rappels: x.rappels.split(',').filter(Boolean) }; fiche();
+  }
+  function fiche(focus) {
+    const a = F.type === 'anniv', r = F.type === 'rdv', pl = { rdv: 'Dentiste', anniv: 'Prénom', courses: 'Article', taches: 'À faire' }[F.type], haut = $('.corps', dlg)?.scrollTop || 0;
+    dlg.setAttribute('aria-label', F.id ? 'Modifier' : 'Ajouter');
+    dlg.innerHTML = `<form data-f="fiche" style="display:contents">${tete(F.id ? 'Modifier' : 'Ajouter')}<div class="corps">
+      ${F.id ? '' : `<div class="seg">${[['rdv', 'Rendez-vous'], ['anniv', 'Anniversaire'], ['courses', 'Course'], ['taches', 'Tâche']].map(([k, l]) => `<button type="button" data-ty="${k}" aria-pressed="${k === F.type}">${l}</button>`).join('')}</div>`}
+      <input class="champ" name="nom" maxlength="200" autocomplete="off" aria-label="Nom" placeholder="${pl}" value="${h(F.nom)}">
+      ${r ? `<div class="duo2"><input class="champ" type="date" name="date" aria-label="Date" value="${F.date}"><input class="champ" type="time" name="heure" aria-label="Heure" value="${F.heure}"></div>` : ''}
+      ${a ? `<div class="trio"><select class="champ" name="jour" aria-label="Jour">${Array.from({ length: 31 }, (_, i) => `<option${i + 1 === +F.jour ? ' selected' : ''}>${i + 1}</option>`).join('')}</select><select class="champ" name="mois" aria-label="Mois">${MOIS.map((m, i) => `<option value="${i + 1}"${i + 1 === +F.mois ? ' selected' : ''}>${m}</option>`).join('')}</select><input class="champ" name="naissance" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Année de naissance, facultative" placeholder="Année" value="${h(F.naissance)}"></div>` : ''}
+      ${a || r ? `<div class="et">Me prévenir<div class="puces">${RAP[F.type].map(([k, l]) => `<button type="button" class="puce" style="color:var(--ink)" data-r="${k}" aria-pressed="${F.rappels.includes(k)}">${l}</button>`).join('')}</div></div>` : ''}
+      ${a ? `<label class="et">Idées cadeaux, une par ligne<textarea class="champ" name="idees" rows="2" maxlength="1500" placeholder="Moulin à café 45 €">${h(F.idees)}</textarea></label>` : ''}
+      <p class="err" role="alert"></p></div>
+      <div class="pied"><button class="btn">${F.id ? 'Enregistrer' : 'Ajouter'}</button>${F.id ? '<button type="button" class="lien non" data-a="supDate">Supprimer</button>' : ''}</div></form>`;
+    ouvreDlg(); $('.corps', dlg).scrollTop = haut; if (focus) $('[name=nom]', dlg).focus();
+  }
+  function valide() {
+    const er = (m) => { $('.err', dlg).textContent = m; }, nom = F.nom.trim();
+    if (!nom) return er(F.type === 'anniv' ? 'Il manque le prénom.' : 'Il manque le nom.');
+    if (F.type === 'courses') { const r = ajouteCourses([nom]); dlg.close(); aller('courses'); if (r.deja.length) toast('Déjà dans ta liste'); return; }
+    if (F.type === 'taches') { Donnees.change([op('taches', Donnees.id(), { nom, fait: '', cree: cree() })]); dlg.close(); if (ecran !== 'maison') aller('taches'); return; }
+    const v = { type: F.type, nom, date: F.date, heure: F.heure, rappels: RAP[F.type].map((x) => x[0]).filter((k) => F.rappels.includes(k)).join(','), naissance: '', idees: '' };
+    if (F.type === 'anniv') {
+      const max = new Date(Date.UTC(2024, F.mois, 0)).getUTCDate(); if (+F.jour > max) return er(`Il n’y a que ${max} jours en ${MOIS[F.mois - 1]}.`);
+      if (F.naissance && (!/^\d{4}$/.test(F.naissance) || +F.naissance < 1900 || +F.naissance > +auj().slice(0, 4))) return er('Vérifie l’année de naissance, ou laisse-la vide.');
+      Object.assign(v, { date: d2(F.mois) + '-' + d2(F.jour), heure: '', naissance: F.naissance, idees: F.idees.trim() });
+    } else {
+      if (!/^\d{4}-\d\d-\d\d$/.test(F.date)) return er('Il manque la date.'); if (!F.heure) return er('Il manque l’heure.');
+      if (F.date < auj()) return er('Cette date est déjà passée.');
+    }
+    const neuf = !F.id; Donnees.change([op('dates', F.id || Donnees.id(), v)]); dlg.close(); toast(neuf ? (v.rappels ? 'Ajouté, avec ses rappels' : 'Ajouté') : 'Enregistré');
+  }
+
+  /* ---------- recos magiques ---------- */
+  let R = null;
+  const ouvreMagie = () => { R = { choix: new Set(), plats: new Set(), chez: new Set(), nb: 3, c: Recos.calcule(Donnees.etat.historique, Donnees.etat.courses, auj()) }; magie(); };
+  const choisis = () => { const m = new Map(); R.choix.forEach((n) => m.set(Recos.net(n), n)); R.c.repas.filter((p) => R.plats.has(p.n)).forEach((p) => p.aj.forEach((a) => { const c = Recos.net(a); if (!R.chez.has(c) && !R.c.liste.has(c) && !m.has(c)) m.set(c, a); })); return [...m.values()]; };
+  function magie() {
+    const haut = $('.corps', dlg)?.scrollTop || 0, { racheter, souvent, base, repas, liste } = R.c, n = choisis().length;
+    const puces = (l) => `<div class="puces">${l.map((x) => `<button class="puce" data-c="${h(x)}" aria-pressed="${R.choix.has(x)}">${h(x)}</button>`).join('')}</div>`;
+    dlg.setAttribute('aria-label', 'Recos magiques');
+    dlg.innerHTML = `${tete('Recos magiques')}<div class="corps">
+      ${racheter.length ? `<section><div class="entete"><h3>Sûrement à racheter</h3><button class="lien" data-a="tout">Tout prendre</button></div><div class="tuiles">${racheter.map((x) => `<button class="tuile" data-c="${h(x.nom)}" aria-pressed="${R.choix.has(x.nom)}">${im(icone(x.nom, 'sac'), 32)}<span>${h(x.nom)}<small>il y a ${x.depuis} jour${x.depuis > 1 ? 's' : ''}</small></span></button>`).join('')}</div></section>` : ''}
+      ${base.length ? `<section><h3 style="padding-bottom:10px">${souvent.length || racheter.length ? 'Les classiques' : 'Pour démarrer, les classiques'}</h3>${puces(base)}</section>` : ''}
+      <section><h3 style="padding-bottom:4px">Repas simples et pas chers</h3>${repas.slice(0, R.nb).map((p) => { const on = R.plats.has(p.n); return `<label class="plat"><input type="checkbox" data-p="${h(p.n)}" ${on ? 'checked' : ''}><span><b>${h(p.n)}</b><small>${on ? 'Enlève ce que tu as déjà' : h(p.aj.map((a, i) => i ? a.toLowerCase() : a).join(', '))}</small></span></label>${on ? `<div class="ings puces">${p.aj.map((a) => { const c = Recos.net(a), note = liste.has(c), oui = !note && !R.chez.has(c); return `<button class="puce${oui ? '' : ' off'}" data-i="${h(a)}" aria-pressed="${oui}" ${note ? 'disabled' : ''}>${h(a)}${note ? ' (déjà noté)' : ''}</button>`; }).join('')}</div>` : ''}`; }).join('')}${R.nb < repas.length ? '<button class="lien" data-a="encore">Voir d’autres idées</button>' : ''}</section>
+      ${souvent.length ? `<section><h3 style="padding-bottom:10px">Tu en prends souvent</h3>${puces(souvent)}</section>` : ''}
+      </div><div class="pied"><button class="btn" data-a="ajMagie" ${n ? '' : 'disabled'}>${n ? `Ajouter ${n} article${n > 1 ? 's' : ''}` : 'Choisis ce que tu veux'}</button></div>`;
+    ouvreDlg(); $('.corps', dlg).scrollTop = haut;
+  }
+  const bascule = (s, k) => { s.has(k) ? s.delete(k) : s.add(k); };
+
+  /* ---------- gestes ---------- */
+  function aller(e) { ecran = e; saisie = ''; history.replaceState(null, '', e === 'maison' ? location.pathname + location.search : '#' + e); rend(); scrollTo(0, 0); }
+  document.addEventListener('click', (e) => {
+    if (e.target === dlg) { const r = dlg.getBoundingClientRect(); if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) dlg.close(); return; }
+    const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+    if (d.e) return aller(d.e);
+    if (d.ty) { F.type = d.ty; F.rappels = DEF[d.ty] || []; return fiche(); }
+    if (d.r) { F.rappels = F.rappels.includes(d.r) ? F.rappels.filter((x) => x !== d.r) : [...F.rappels, d.r]; b.setAttribute('aria-pressed', F.rappels.includes(d.r)); return; }
+    if (d.c) { bascule(R.choix, d.c); return magie(); }
+    if (d.i) { bascule(R.chez, Recos.net(d.i)); return magie(); }
+    if (d.a === 'sup') { e.preventDefault(); const l = b.closest('.li'); return supprime(l.dataset.t, l.dataset.id); }
+    ({
+      plus, ferme: () => dlg.close(), ouvre: () => modifie(d.id), magie: ouvreMagie, finir,
+      google: () => toast('Celui-ci vient de Google Agenda : c’est là-bas qu’il se modifie.'),
+      prend: () => { ajouteCourses([d.n]); saisie = ''; rend(); const s = $('#saisie'); if (s) { s.value = ''; s.focus(); } },
+      supDate: () => { const id = F.id; dlg.close(); supprime('dates', id); },
+      tout: () => { const l = R.c.racheter.map((x) => x.nom), t = l.every((n) => R.choix.has(n)); l.forEach((n) => t ? R.choix.delete(n) : R.choix.add(n)); magie(); },
+      encore: () => { R.nb += 4; magie(); },
+      ajMagie: () => { const r = ajouteCourses(choisis()); dlg.close(); toast(r.n + (r.n > 1 ? ' articles ajoutés' : ' article ajouté')); }
+    })[d.a]?.();
+  });
+  document.addEventListener('change', (e) => {
+    const c = e.target;
+    if (c.dataset.p) { bascule(R.plats, c.dataset.p); return magie(); }
+    if ('coche' in c.dataset) { const l = c.closest('.li'); coche(l.dataset.t, l.dataset.id, c.checked); }
+  });
+  document.addEventListener('input', (e) => {
+    const c = e.target; if (c.id === 'saisie') { saisie = c.value; if (ecran === 'courses') rend(); } else if (c.name && F) { F[c.name] = c.name === 'naissance' ? c.value.replace(/\D/g, '') : c.value; if (c.name === 'naissance') c.value = F.naissance; }
+  });
+  document.addEventListener('submit', async (e) => {
+    e.preventDefault(); const f = e.target;
+    if (f.dataset.f === 'fiche') return valide();
+    if (f.dataset.f === 'lien') { const b = $('.btn', f); b.disabled = true; b.textContent = 'Connexion…'; $('.err', f).textContent = ''; const er = await Donnees.relier($('#lien').value); if (er) { $('.err', f).textContent = er; b.disabled = false; b.textContent = 'Relier'; } else rend(); return; }
+    const n = saisie.trim(); if (!n) return; saisie = ''; $('#saisie').value = '';
+    if (f.dataset.f === 'courses') { const r = ajouteCourses([n]); if (!r.n) { rend(); toast('Déjà dans ta liste'); } } else Donnees.change([op('taches', Donnees.id(), { nom: n[0].toUpperCase() + n.slice(1), fait: '', cree: cree() })]);
+  });
+  // Glisser vers la gauche pour supprimer
+  let glisse = null, bloque = 0;
+  document.addEventListener('pointerdown', (e) => { const g = e.target.closest('.gl'); if (g && e.pointerType === 'touch') glisse = { g, x: e.clientX, y: e.clientY, dx: 0, ok: false }; });
+  document.addEventListener('pointermove', (e) => {
+    if (!glisse) return; const dx = e.clientX - glisse.x; if (!glisse.ok) { if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(e.clientY - glisse.y)) return; glisse.ok = true; }
+    glisse.dx = Math.min(0, Math.max(-140, dx)); glisse.g.style.transform = `translateX(${glisse.dx}px)`;
+  });
+  const fin = (e) => { if (!glisse) return; const s = glisse; glisse = null; if (s.ok) { bloque = Date.now(); const l = s.g.closest('.li'); if (e.type === 'pointerup' && s.dx < -88) return supprime(l.dataset.t, l.dataset.id); s.g.style.transition = 'transform .25s'; s.g.style.transform = ''; } if (s.apres) setTimeout(rend, 0); };
+  document.addEventListener('pointerup', fin); document.addEventListener('pointercancel', fin);
+  document.addEventListener('click', (e) => { if (Date.now() - bloque < 350 && e.target.closest('.li')) { e.preventDefault(); e.stopPropagation(); } }, true);
+  dlg.addEventListener('close', () => { const t = $('#toast'); if (dlg.contains(t)) document.body.append(t); dlg.innerHTML = ''; F = R = null; });
+
+  let jour = auj(); setInterval(() => { if (auj() !== jour) { jour = auj(); rend(); } }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Donnees.relie) rend(); });
+  Donnees.surChange(rend, (m) => toast(m));
+  rend(); if (Donnees.relie) Donnees.synchro();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+})();
