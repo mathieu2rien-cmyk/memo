@@ -23,7 +23,9 @@
   const prochain = (md) => { const a = +auj().slice(0, 4), f = (y) => y + '-' + (md === '02-29' && !bissextile(y) ? '02-28' : md); return f(a) >= auj() ? f(a) : f(a + 1); };
   const annivs = () => Object.entries(Donnees.etat.dates).filter(([, x]) => x.type === 'anniv').map(([id, x]) => { const d = prochain(x.date), n = jours(d), age = x.naissance ? +d.slice(0, 4) - +x.naissance : 0; return { id, x, d, n, age, info: (age > 0 ? age + ' an' + (age > 1 ? 's' : '') + ' le ' : 'Le ') + fmt(d, { day: 'numeric', month: 'long' }) }; }).sort((a, b) => a.n - b.n || a.x.nom.localeCompare(b.x.nom));
   const de = (n) => (/^[aeiouyhàâéèêëîïôöûü]/i.test(n) ? 'd’' : 'de ') + n;
-  const avenir = () => annivs().map((a) => ({ id: a.id, t: 'Anniversaire ' + de(a.x.nom), d: a.d, h: '', an: true, age: a.age, ic: 'cadeau' }))
+  // L'accueil ne montre que les anniversaires des 3 prochains mois ; les autres sont dans Proches
+  const dans3mois = () => { const [a, m, j] = auj().split('-').map(Number), f = new Date(Date.UTC(a, m + 2, 1)), max = new Date(Date.UTC(a, m + 3, 0)).getUTCDate(); return f.toISOString().slice(0, 8) + d2(Math.min(j, max)); };
+  const avenir = () => annivs().filter((a) => a.d <= dans3mois()).map((a) => ({ id: a.id, t: 'Anniversaire ' + de(a.x.nom), d: a.d, h: '', an: true, age: a.age, ic: 'cadeau' }))
     .concat(Object.entries(Donnees.etat.dates).filter(([, x]) => x.type !== 'anniv').map(([id, x]) => ({ id, t: x.nom, d: x.date, h: x.heure, ic: icone(x.nom, 'epingle'), x })),
       (Donnees.etat.agenda || []).map((x) => ({ t: x.nom, d: x.date, h: x.heure, ic: icone(x.nom, 'epingle'), g: true })))
     .filter((e) => jours(e.d) >= 0).sort((a, b) => (a.d + a.h).localeCompare(b.d + b.h));
