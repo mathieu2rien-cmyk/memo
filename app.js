@@ -17,7 +17,7 @@
   const hr = (x) => { const [a, b] = x.split(':'); return +a + ' h' + (b === '00' ? '' : ' ' + b); };
   // Jusqu'à 1 mois : J-12. Au-delà : arrondi au mois le plus proche.
   const loin = (n) => n > 31, jj = (n) => n === 0 ? 'Jour J' : loin(n) ? 'dans ' + Math.max(1, Math.round(n / 30.44)) + ' mois' : 'J-' + n;
-  const cj = (n) => `<span class="j${loin(n) ? ' lo' : ''}">${jj(n)}</span>`;
+  const cj = (n) => `<span class="j${loin(n) ? ' lo' : ''}">${jj(n).replace(/^dans /, '<i>dans </i>')}</span>`;
   const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
   const bissextile = (a) => a % 4 === 0 && (a % 100 !== 0 || a % 400 === 0);
   const prochain = (md) => { const a = +auj().slice(0, 4), f = (y) => y + '-' + (md === '02-29' && !bissextile(y) ? '02-28' : md); return f(a) >= auj() ? f(a) : f(a + 1); };
@@ -69,16 +69,16 @@
     else if (t === 'dates' && x && x.type !== 'anniv') { const p = memeAdresse(x.adresse); corps = `<p class="quand">${infoDate({ d: x.date, h: x.heure })}</p>${cAdresse(x, x.nom, x.heure)}${p ? cEntree(p.x) : ''}`; }
     else {
       const a = annivs().find((y) => y.id === id), i = a ? idees(a.x.idees) : [];
-      corps = (a ? `<p class="quand">Anniversaire le ${fmt(a.d, { day: 'numeric', month: 'long' })}${a.age > 0 ? ` · ${a.age} an${a.age > 1 ? 's' : ''}` : ''}<span>${jj(a.n)}</span></p>${i.length ? `<div class="cad"><small>Idées cadeaux</small>${i.map((y) => `<p><span>${h(y.n)}</span><b>${h(y.p)}</b></p>`).join('')}</div>` : ''}` : '') + (pr ? cAdresse(pr, pr.nom, '') + cEntree(pr) : '');
+      corps = (a ? `<p class="quand">Anniversaire le ${fmt(a.d, { day: 'numeric', month: 'long' })}${a.age > 0 ? ` · ${a.age} an${a.age > 1 ? 's' : ''}` : ''}<span>${jj(a.n)}</span></p><div class="cad"><small>${i.length ? 'Idées cadeaux · touche celui que tu as acheté' : 'Idées cadeaux'}</small>${i.map((y, k) => `<button type="button" class="kdo" data-a="cadeau" data-id="${h(id)}" data-k2="${k}" aria-pressed="${y.ok}"><span class="ick">${y.ok ? '<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#1E8E4E"/><path class="coche" pathLength="1" d="M8.500 15.500l4.500 4.500 8.500-10" fill="none" stroke="#fff" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></svg>' : im('cadeau', 30)}</span><span class="x"><b>${h(y.n)}</b><small>${y.ok ? 'Acheté' : h(y.p) || 'À acheter'}</small></span>${y.ok && y.p ? `<span class="prix">${h(y.p)}</span>` : ''}</button>`).join('')}${i.length ? '' : `<button type="button" class="puce" data-a="modifie" data-id="${h(id)}">Ajouter une idée</button>`}</div>` : '') + (pr ? cAdresse(pr, pr.nom, '') + cEntree(pr) : '');
     }
     const html = `${tete(h(titre))}<div class="corps vue">${corps || '<p class="quand">Rien d’autre pour l’instant.</p>'}</div>${t === 'taches' ? '<div class="pied"></div>' : `<div class="pied"><button class="btn" data-a="modifie" data-id="${h(id)}">Modifier</button></div>`}`;
     if (html === Vu.html) return; Vu.html = html;
     const haut = $('.corps', dlg)?.scrollTop || 0; dlg.className = ''; dlg.setAttribute('aria-label', titre); dlg.innerHTML = html; ouvreDlg(); $('.corps', dlg).scrollTop = haut;
   }
   function chezMoi() {
-    Vu = null; dlg.className = ''; dlg.setAttribute('aria-label', 'Chez toi');
-    dlg.innerHTML = `<form data-f="chez" style="display:contents">${tete('Chez toi')}<div class="corps"><p>Mémo calcule tes temps de trajet depuis cette adresse. Elle reste dans ton Google Sheets privé.</p><input class="champ" name="chez" maxlength="200" autocomplete="street-address" aria-label="Ton adresse" placeholder="12 rue de Paris, 92110 Clichy" value="${h(chez())}"><p class="err" role="alert"></p></div><div class="pied"><button class="btn">Enregistrer</button></div></form>`;
-    ouvreDlg(); $('[name=chez]', dlg).focus();
+    Vu = null; dlg.className = 'haut'; dlg.setAttribute('aria-label', 'Chez toi');
+    dlg.innerHTML = `<form data-f="chez" style="display:contents">${tete('Chez toi')}<div class="corps"><p>Mémo calcule tes temps de trajet depuis cette adresse. Elle reste dans ton Google Sheets privé.</p><input class="champ" data-k="chez" name="search-chez" maxlength="200" autocomplete="off" aria-label="Lieu de départ" placeholder="12 rue de Paris, 92110 Clichy" value="${h(chez())}"><p class="err" role="alert"></p></div><div class="pied"><button class="btn">Enregistrer</button></div></form>`;
+    ouvreDlg(); vise('chez');
   }
 
   /* ---------- mouvement ---------- */
@@ -106,7 +106,9 @@
 
   /* ---------- écrans ---------- */
   let ecran = ['anniv', 'courses', 'taches'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'maison', saisie = '';
-  const idees = (t) => t.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const m = /^(.*?)[\s,:-]*?(\d+(?:[.,]\d{1,2})?)\s*(?:€|euros?)$/i.exec(l); return m && m[1].trim() ? { n: m[1].trim(), p: m[2].replace('.', ',') + ' €' } : { n: l, p: '' }; });
+  const lignesIdees = (t) => String(t || '').split('\n').map((l) => l.trim()).filter(Boolean);
+  // Une ligne qui commence par ✓ est un cadeau déjà acheté
+  const idees = (t) => lignesIdees(t).map((b) => { const ok = /^✓/.test(b), l = b.replace(/^✓\s*/, ''), m = /^(.*?)[\s,:-]*?(\d+(?:[.,]\d{1,2})?)\s*(?:€|euros?)$/i.exec(l); return m && m[1].trim() ? { ok, n: m[1].trim(), p: m[2].replace('.', ',') + ' €' } : { ok, n: l, p: '' }; });
   const article = (id, x, t, z, pr) => `<div class="li${x.fait ? ' fait' : ''}" data-t="${t}" data-id="${h(id)}"><div class="bin">${ic('bin')}</div><label class="gl"><input type="checkbox" data-coche ${x.fait ? 'checked' : ''}>${x.adresse && !x.fait ? `<button type="button" class="nomt" data-a="voirTache" data-id="${h(id)}"><span>${h(x.nom)}</span>${ic('fl', 18)}</button>` : `<span>${h(x.nom)}</span>`}${z ? im(icone(x.nom, 'sac')) : ''}<button class="sup" data-a="sup" aria-label="Supprimer ${h(x.nom)}">${ic('bin', 20)}</button>${pr ? `<button class="prise" aria-label="Déplacer ${h(x.nom)} : flèches haut et bas">${ic('prise', 20)}</button>` : ''}</label></div>`;
   const parDate = (t, f) => Object.entries(Donnees.etat[t]).filter(([, x]) => f(x)).sort((a, b) => String(b[1].cree).localeCompare(String(a[1].cree)));
   const listeCourses = () => parDate('courses', (x) => !x.fait).concat(parDate('courses', (x) => x.fait));
@@ -117,7 +119,7 @@
   const cAFaire = () => { const l = aFaire(); return l.length ? `<section class="carte"><h2>À faire</h2>${l.map(([id, x]) => article(id, x, 'taches')).join('')}</section>` : ''; };
   const cCourses = () => { const l = listeCourses(); return `<section class="carte mac"><h2>Courses</h2>${l.length ? l.map(([id, x]) => article(id, x, 'courses', 1)).join('') : '<p class="vide">Ta liste est vide.</p>'}</section>`; };
   const cMagie = (c = '') => `<button class="magie ${c}" data-a="magie">${ic('magie', 30)}<span><b>Recos magiques</b>Ce que tu rachètes d’habitude</span>${ic('fl', 22)}</button>`;
-  const ligneDate = (e) => `<button class="date" ${e.g ? 'data-a="google"' : `data-a="ouvre" data-id="${h(e.id)}"`}><span class="ic${e.an ? ' an' : ''}">${im(e.ic)}</span><span class="x"><b>${h(e.t)}</b><small>${infoDate(e)}</small></span>${cj(jours(e.d))}</button>`;
+  const ligneDate = (e) => `<button class="date" aria-label="${h(e.t)}, ${infoDate(e)}" ${e.g ? `data-a="google" data-t2="${h(e.t)}" data-i2="${h(infoDate(e))}"` : `data-a="ouvre" data-id="${h(e.id)}"`}><span class="ic${e.an ? ' an' : ''}">${im(e.ic)}</span><span class="x"><b>${h(e.t)}</b><small class="quand2">${infoDate(e)}</small></span>${cj(jours(e.d))}</button>`;
   const props = () => Object.entries(Donnees.etat.propositions || {}).filter(([, x]) => !x.etat && (x.type === 'colis' && !x.date || x.date >= auj())).sort((a, b) => (a[1].type === 'colis' ? 0 : 1) - (b[1].type === 'colis' ? 0 : 1) || (a[1].date + a[1].heure).localeCompare(b[1].date + b[1].heure));
   const infoProp = (x) => x.type === 'colis' ? x.info || 'Prêt à retirer' : infoDate({ d: x.date, h: x.heure });
   const cMails = () => { const l = props(); return l.length ? `<section class="carte"><h2>Vu dans tes mails</h2>${l.slice(0, 5).map(([id, x]) => `<div class="prop" data-id="${h(id)}"><span class="ic">${im(x.type === 'colis' ? 'colis' : icone(x.nom, 'epingle'))}</span><div><b>${h(x.nom)}</b><small>${h(infoProp(x))}</small><span class="puces"><button class="puce fort" data-a="prendMail" data-id="${h(id)}">Ajouter</button><button class="puce" data-a="ignoreMail" data-id="${h(id)}">Ignorer</button></span></div></div>`).join('')}</section>` : ''; };
@@ -168,7 +170,7 @@
   const V = {
     maison() {
       const l = avenir(), p = l[0], n = p ? jours(p.d) : 0, mot = p && (n === 0 ? (p.h ? hr(p.h) : 'Jour J') : n === 1 ? 'Demain' : loin(n) ? jj(n).replace('d', 'D') : '');
-      const hero = p ? `<button class="hero" ${p.g ? 'data-a="google"' : `data-a="ouvre" data-id="${h(p.id)}"`}><span class="s">${n === 0 ? 'Aujourd’hui' : 'Prochaine date'}</span><span class="g${mot && mot !== 'Jour J' ? ' mot' : ''}"${mot ? '' : ` data-n="${n}"`}>${mot || jj(n)}</span><b>${h(p.t)}</b><small>${infoDate(p)}</small>${n > 1 && n <= 14 ? `<span class="barres" aria-hidden="true">${'<i></i>'.repeat(n)}</span>` : ''}</button>`
+      const hero = p ? `<button class="hero" ${p.g ? `data-a="google" data-t2="${h(p.t)}" data-i2="${h(infoDate(p))}"` : `data-a="ouvre" data-id="${h(p.id)}"`}><span class="s">${n === 0 ? 'Aujourd’hui' : 'Prochaine date'}</span><span class="g${mot && mot !== 'Jour J' ? ' mot' : ''}"${mot ? '' : ` data-n="${n}"`}>${mot || jj(n)}</span><b>${h(p.t)}</b><small>${infoDate(p)}</small>${n > 1 && n <= 14 ? `<span class="barres" aria-hidden="true">${'<i></i>'.repeat(n)}</span>` : ''}</button>`
         : `<button class="hero" data-a="plus"><span class="s">Prochaine date</span><span class="g mot">Rien de prévu</span><small>Touche ici pour ajouter un rendez-vous ou un anniversaire.</small></button>`;
       const suite = l.slice(1);
       return titre('À venir', 1) + cNotif() + `<div class="gr"><div class="col">${hero}${cMails()}<div class="col tel">${cAFaire()}</div>${suite.length ? `<section class="carte"><h2>Ensuite</h2>${suite.slice(0, 30).map(ligneDate).join('')}</section>` : ''}</div><div class="col mac">${cAFaire()}${cCourses()}${cMagie()}</div></div>` + piedNotif();
@@ -178,18 +180,17 @@
       const suite = (ad.length ? `<section class="carte"><h2>Adresses</h2>${ad.map(({ id, x }) => `<button class="date" data-a="ouvre" data-id="${h(id)}"><span class="ic">${im('epingle')}</span><span class="x"><b>${h(x.nom)}</b><small>${h(x.adresse || 'Infos d’entrée')}</small></span>${ic('fl', 20)}</button>`).join('')}</section>` : '')
         + `<p class="pn">${ad.length ? '' : 'Ajoute l’adresse et le code de porte d’un proche en touchant son nom.'}${chez() ? ' Trajets depuis chez toi <button class="lien" data-a="chezMoi">Modifier</button>' : ''}</p>`;
       if (!p) return titre('Proches') + `<button class="hero" data-a="plus"><span class="g mot">${ad.length ? 'Aucun anniversaire' : 'Personne pour l’instant'}</span><small>Touche ici pour ajouter un proche.</small></button>` + suite;
-      const i = idees(p.x.idees);
-      return titre('Proches') + `<button class="hero a" data-a="ouvre" data-id="${h(p.id)}"><span class="duo"><span>${h(p.x.nom)}</span><span${loin(p.n) ? ' class="lo"' : ''}>${jj(p.n)}</span></span><small>${p.info}</small><span class="idees">${i.length ? 'Idées cadeaux' : 'Ajouter une idée cadeau'}${i.map((x) => `<span class="idee"><span>${h(x.n)}</span><span>${h(x.p)}</span></span>`).join('')}</span></button>`
+      return titre('Proches') + `<button class="hero a" data-a="ouvre" data-id="${h(p.id)}"><span class="duo"><span>${h(p.x.nom)}</span><span${loin(p.n) ? ' class="lo"' : ''}>${jj(p.n)}</span></span><small>${p.info}</small></button>`
         + (l.length > 1 ? `<section class="carte anniv"><h2>Anniversaires</h2>${l.slice(1).map((a) => `<button class="date" data-a="ouvre" data-id="${h(a.id)}"><span class="x"><b>${h(a.x.nom)}</b><small>${a.info}</small></span>${cj(a.n)}</button>`).join('')}</section>` : '') + suite;
     },
     courses() {
       const l = listeCourses(), s = Recos.suggere(saisie, Donnees.etat.historique, Donnees.etat.courses, auj());
-      return titre('Courses') + `<form data-f="courses"><input class="champ" id="saisie" autocomplete="off" enterkeyhint="done" maxlength="120" aria-label="Ajouter un article" placeholder="Ajouter un article" value="${h(saisie)}"></form>${s.length ? `<div class="puces">${s.map((n) => `<button class="puce" data-a="prend" data-n="${h(n)}">${h(n)}</button>`).join('')}</div>` : ''}${cMagie()}`
+      return titre('Courses') + `<form data-f="courses"><input class="champ" id="saisie" name="search-saisie" autocomplete="off" enterkeyhint="done" maxlength="120" aria-label="Ajouter un article" placeholder="Ajouter un article" value="${h(saisie)}"></form>${s.length ? `<div class="puces">${s.map((n) => `<button class="puce" data-a="prend" data-n="${h(n)}">${h(n)}</button>`).join('')}</div>` : ''}${cMagie()}`
         + (l.length ? `<section class="carte">${l.map(([id, x]) => article(id, x, 'courses', 1)).join('')}</section>` : '<p class="vide" style="padding:8px 4px">Ta liste est vide.</p>') + (l.some(([, x]) => x.fait) ? '<button class="btn" data-a="finir">Courses terminées</button>' : '');
     },
     taches() {
       const l = aFaire(), lim = Date.now() - 30 * 864e5, f = Object.entries(Donnees.etat.taches).filter(([id, x]) => x.fait && !enSursis.has(id) && Date.parse(x.fait) > lim).sort((a, b) => b[1].fait.localeCompare(a[1].fait));
-      return titre('Tâches') + `<form data-f="taches"><input class="champ" id="saisie" autocomplete="off" enterkeyhint="done" maxlength="200" aria-label="Ajouter une tâche" placeholder="Ajouter une tâche" value="${h(saisie)}"></form>`
+      return titre('Tâches') + `<form data-f="taches"><input class="champ" id="saisie" name="search-saisie" autocomplete="off" enterkeyhint="done" maxlength="200" aria-label="Ajouter une tâche" placeholder="Ajouter une tâche" value="${h(saisie)}"></form>`
         + (l.length ? `<section class="carte">${l.map(([id, x]) => article(id, x, 'taches', 0, l.length > 1)).join('')}</section>` : '<p class="vide" style="padding:8px 4px">Rien à faire.</p>') + (f.length ? `<section class="carte"><h2>Terminées</h2>${f.map(([id, x]) => article(id, x, 'taches')).join('')}</section>` : '');
     }
   };
@@ -268,10 +269,12 @@
   const RAP = { rdv: [['sem', '1 semaine avant'], ['2j', '2 jours avant'], ['veille', 'La veille'], ['2h', '2 h avant'], ['heure', 'À l’heure']], anniv: [['mois', '1 mois avant'], ['sem', '1 semaine avant'], ['2j', '2 jours avant'], ['veille', 'La veille'], ['jour', 'Le jour même']] };
   const DEF = { rdv: ['veille', '2h'], anniv: ['mois', 'sem', 'jour'] };
   let F = null;
+  const clavier = matchMedia('(hover: hover) and (pointer: fine)'), vise = (k) => { if (clavier.matches) $(`[data-k=${k}]`, dlg)?.focus(); };
+  dlg.tabIndex = -1;
   let partant = null;
   const ouvreDlg = () => {
     if (partant) { partant.cancel(); partant = null; dlg.classList.remove('part'); } else if (dlg.open) return;
-    if (!dlg.open) dlg.showModal();
+    if (!dlg.open) { dlg.showModal(); dlg.focus({ preventScroll: true }); }
     anime(dlg, grand.matches ? [{ transform: 'translateY(18px) scale(.97)', opacity: 0 }, { transform: 'none', opacity: 1 }] : [{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: grand.matches ? 260 : 400 });
     [...dlg.querySelectorAll('.puce, .tuile, .plat')].slice(0, 16).forEach((x, i) => anime(x, [{ opacity: 0, transform: 'scale(.86)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 110 + i * 18, easing: RESSORT }));
   };
@@ -296,19 +299,19 @@
     fiche();
   }
   function fiche(focus) {
-    Vu = null; const a = F.type === 'anniv', fete = a && (F.jour || F.mois), r = F.type === 'rdv', pl = { rdv: 'Dentiste', anniv: 'Prénom', courses: 'Article', taches: 'À faire' }[F.type], haut = $('.corps', dlg)?.scrollTop || 0;
-    dlg.className = ''; dlg.setAttribute('aria-label', F.id ? 'Modifier' : 'Ajouter');
+    Vu = null; const a = F.type === 'anniv', fete = a && (F.jour || F.mois), r = F.type === 'rdv', pl = { rdv: 'Dentiste', anniv: 'Karim', courses: 'Article', taches: 'À faire' }[F.type], haut = $('.corps', dlg)?.scrollTop || 0;
+    dlg.className = 'haut'; dlg.setAttribute('aria-label', F.id ? 'Modifier' : 'Ajouter');
     dlg.innerHTML = `<form data-f="fiche" style="display:contents">${tete(F.id ? 'Modifier' : 'Ajouter')}<div class="corps">
       ${F.id ? '' : `<div class="seg">${[['rdv', 'Rendez-vous'], ['anniv', 'Proche'], ['courses', 'Course'], ['taches', 'Tâche']].map(([k, l]) => `<button type="button" data-ty="${k}" aria-pressed="${k === F.type}">${l}</button>`).join('')}</div>`}
-      <input class="champ" name="nom" maxlength="200" autocomplete="off" aria-label="Nom" placeholder="${pl}" value="${h(F.nom)}">
-      ${r ? `<div class="duo2"><input class="champ" type="date" name="date" aria-label="Date" value="${F.date}"><input class="champ" type="time" name="heure" aria-label="Heure" value="${F.heure}"></div><input class="champ" name="adresse" maxlength="200" autocomplete="off" aria-label="Adresse, facultative" placeholder="Adresse (facultatif)" value="${h(F.adresse)}"><p class="aide" ${F.auto ? '' : 'hidden'}>${h(F.auto || '')}</p>` : ''}
-      ${a ? `<div class="et">Anniversaire, facultatif<div class="trio"><select class="champ" name="jour" aria-label="Jour"><option value="">Jour</option>${Array.from({ length: 31 }, (_, i) => `<option${i + 1 === +F.jour ? ' selected' : ''}>${i + 1}</option>`).join('')}</select><select class="champ" name="mois" aria-label="Mois"><option value="">Mois</option>${MOIS.map((m, i) => `<option value="${i + 1}"${i + 1 === +F.mois ? ' selected' : ''}>${m}</option>`).join('')}</select><input class="champ" name="naissance" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Année de naissance, facultative" placeholder="Année" value="${h(F.naissance)}"></div></div>` : ''}
+      <input class="champ" data-k="nom" name="search-nom" maxlength="200" autocomplete="off" aria-label="Intitulé" placeholder="${pl}" value="${h(F.nom)}">
+      ${r ? `<div class="duo2"><input class="champ" type="date" data-k="date" name="search-date" aria-label="Date" value="${F.date}"><input class="champ" type="time" data-k="heure" name="search-heure" aria-label="Heure" value="${F.heure}"></div><input class="champ" data-k="adresse" name="search-adresse" maxlength="200" autocomplete="off" aria-label="Lieu, facultatif" placeholder="Lieu (facultatif)" value="${h(F.adresse)}"><p class="aide" ${F.auto ? '' : 'hidden'}>${h(F.auto || '')}</p>` : ''}
+      ${a ? `<div class="et">Anniversaire, facultatif<div class="trio"><select class="champ" data-k="jour" name="search-jour" aria-label="Jour"><option value="">Jour</option>${Array.from({ length: 31 }, (_, i) => `<option${i + 1 === +F.jour ? ' selected' : ''}>${i + 1}</option>`).join('')}</select><select class="champ" data-k="mois" name="search-mois" aria-label="Mois"><option value="">Mois</option>${MOIS.map((m, i) => `<option value="${i + 1}"${i + 1 === +F.mois ? ' selected' : ''}>${m}</option>`).join('')}</select><input class="champ" data-k="naissance" name="search-naissance" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Année de naissance, facultative" placeholder="Année" value="${h(F.naissance)}"></div></div>` : ''}
       ${fete || r ? `<div class="et">Me prévenir<div class="puces">${RAP[F.type].map(([k, l]) => `<button type="button" class="puce" data-r="${k}" aria-pressed="${F.rappels.includes(k)}">${l}</button>`).join('')}</div></div>` : ''}
-      ${fete ? `<label class="et">Idées cadeaux, une par ligne<textarea class="champ" name="idees" rows="2" maxlength="1500" placeholder="Moulin à café 45 €">${h(F.idees)}</textarea></label>` : ''}
-      ${a ? `<div class="et">Adresse et entrée<input class="champ" name="adresse" maxlength="200" autocomplete="off" aria-label="Adresse" placeholder="12 rue de Paris, 92110 Clichy" value="${h(F.adresse)}"><div class="quatre">${ENTREE.map(([k, n]) => `<input class="champ" name="${k}" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${n}" placeholder="${n}" value="${h(F[k] || '')}">`).join('')}</div><textarea class="champ" name="note" rows="2" maxlength="600" aria-label="Note" placeholder="Note : 2e porte à gauche au fond de la cour">${h(F.note || '')}</textarea></div>` : ''}
+      ${fete ? `<label class="et">Idées cadeaux, une par ligne<textarea class="champ" data-k="idees" name="search-idees" rows="2" maxlength="1500" placeholder="Moulin à café 45 €">${h(F.idees)}</textarea></label>` : ''}
+      ${a ? `<div class="et">Adresse et entrée<input class="champ" data-k="adresse" name="search-adresse" maxlength="200" autocomplete="off" aria-label="Lieu" placeholder="12 rue de Paris, 92110 Clichy" value="${h(F.adresse)}"><div class="quatre">${ENTREE.map(([k, n]) => `<input class="champ" data-k="${k}" name="search-${k}" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${n}" placeholder="${n}" value="${h(F[k] || '')}">`).join('')}</div><textarea class="champ" data-k="note" name="search-note" rows="2" maxlength="600" aria-label="Note" placeholder="Note : 2e porte à gauche au fond de la cour">${h(F.note || '')}</textarea></div>` : ''}
       <p class="err" role="alert"></p></div>
       <div class="pied"><button class="btn">${F.id ? 'Enregistrer' : 'Ajouter'}</button>${F.id ? '<button type="button" class="lien non" data-a="supDate">Supprimer</button>' : ''}</div></form>`;
-    ouvreDlg(); $('.corps', dlg).scrollTop = haut; if (focus) $('[name=nom]', dlg).focus();
+    ouvreDlg(); $('.corps', dlg).scrollTop = haut; if (focus) vise('nom');
   }
   function valide() {
     const er = (m) => { $('.err', dlg).textContent = m; }, nom = F.nom.trim();
@@ -358,10 +361,10 @@
     const j = await Donnees.action({ a: 'recette', url }); if (R !== ici) return; R.lit = false;
     if (j && j.recette && gardeRecette(j.recette.nom, url, j.recette.ingredients)) return;
     if (!j) { R.er = 'Pas de connexion. Réessaie dans un instant.'; return magie(); }
-    R.colle = { lien: url, nom: '', liste: '' }; magie(); $('[name=rliste]', dlg)?.scrollIntoView({ block: 'center' });
+    R.colle = { lien: url, nom: '', liste: '' }; magie(); $('[data-k=rliste]', dlg)?.scrollIntoView({ block: 'center' });
   }
-  const cRecette = () => R.colle ? `<form data-f="colle" class="recette"><p>Ce site ne laisse pas lire sa recette. Copie sa liste d’ingrédients et colle-la ici.</p><input class="champ" name="rnom" maxlength="120" autocomplete="off" aria-label="Nom de la recette" placeholder="Nom de la recette" value="${h(R.colle.nom)}"><textarea class="champ" name="rliste" rows="4" maxlength="3000" aria-label="Ingrédients, un par ligne" placeholder="Un ingrédient par ligne">${h(R.colle.liste)}</textarea><p class="err" role="alert">${h(R.er || '')}</p><div class="puces"><button class="puce fort">Garder la recette</button><button type="button" class="puce" data-a="annuleRecette">Annuler</button></div></form>`
-    : `<form data-f="recette" class="recette"><div class="lr"><input class="champ" name="rurl" type="text" inputmode="url" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="600" aria-label="Lien de la recette" placeholder="Lien Marmiton, 750g…" value="${h(R.url)}"><button class="puce fort" ${R.lit ? 'disabled' : ''}>${R.lit ? 'Lecture…' : 'Lire'}</button></div><p class="err" role="alert">${h(R.er || '')}</p></form>`;
+  const cRecette = () => R.colle ? `<form data-f="colle" class="recette"><p>Ce site ne laisse pas lire sa recette. Copie sa liste d’ingrédients et colle-la ici.</p><input class="champ" data-k="rnom" name="search-rnom" maxlength="120" autocomplete="off" aria-label="Titre de la recette" placeholder="Titre de la recette" value="${h(R.colle.nom)}"><textarea class="champ" data-k="rliste" name="search-rliste" rows="4" maxlength="3000" aria-label="Ingrédients, un par ligne" placeholder="Un ingrédient par ligne">${h(R.colle.liste)}</textarea><p class="err" role="alert">${h(R.er || '')}</p><div class="puces"><button class="puce fort">Garder la recette</button><button type="button" class="puce" data-a="annuleRecette">Annuler</button></div></form>`
+    : `<form data-f="recette" class="recette"><div class="lr"><input class="champ" data-k="rurl" name="search-rurl" type="text" inputmode="url" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="600" aria-label="Lien de la recette" placeholder="Lien Marmiton, 750g…" value="${h(R.url)}"><button class="puce fort" ${R.lit ? 'disabled' : ''}>${R.lit ? 'Lecture…' : 'Lire'}</button></div><p class="err" role="alert">${h(R.er || '')}</p></form>`;
   const choisis = () => { const m = new Map(); R.choix.forEach((n) => m.set(Recos.net(n), n)); plats().filter((p) => R.plats.has(p.k)).forEach((p) => p.aj.forEach((a) => { const c = Recos.net(a); if (!R.chez.has(c) && !R.c.liste.has(c) && !m.has(c)) m.set(c, a); })); return [...m.values()]; };
   function magie() {
     const haut = $('.corps', dlg)?.scrollTop || 0, { racheter, souvent, base, repas, liste } = R.c, n = choisis().length;
@@ -375,8 +378,8 @@
       <section><h3 style="padding-bottom:4px">Repas simples et pas chers</h3>${repas.slice(0, R.nb).map((p) => plat({ ...p, k: p.n })).join('')}${R.nb < repas.length ? '<button class="lien" data-a="encore">Voir d’autres idées</button>' : ''}</section>
       ${souvent.length ? `<section><h3 style="padding-bottom:10px">Tu en prends souvent</h3>${puces(souvent)}</section>` : ''}
       </div><div class="pied"><button class="btn" data-a="ajMagie" ${n ? '' : 'disabled'}>${n ? `Ajouter ${n} article${n > 1 ? 's' : ''}` : 'Choisis ce que tu veux'}</button></div>`;
-    const foc = dlg.contains(document.activeElement) && document.activeElement.name;
-    ouvreDlg(); $('.corps', dlg).scrollTop = haut; if (foc && $(`[name=${foc}]`, dlg)) $(`[name=${foc}]`, dlg).focus({ preventScroll: true });
+    const foc = dlg.contains(document.activeElement) && document.activeElement.dataset.k;
+    ouvreDlg(); $('.corps', dlg).scrollTop = haut; if (foc && $(`[data-k=${foc}]`, dlg)) $(`[data-k=${foc}]`, dlg).focus({ preventScroll: true });
   }
   const bascule = (s, k) => { s.has(k) ? s.delete(k) : s.add(k); };
 
@@ -400,13 +403,19 @@
     if (d.i) { bascule(R.chez, Recos.net(d.i)); magie(); return cible('i', d.i).forEach(rebond); }
     if (d.a === 'sup') { e.preventDefault(); const l = b.closest('.li'); return supprime(l.dataset.t, l.dataset.id); }
     ({
+      cadeau: () => {
+        const x = Donnees.etat.dates[d.id], l = lignesIdees(x.idees), k = +d.k2; if (l[k] === undefined) return;
+        const ok = !/^✓/.test(l[k]); l[k] = ok ? '✓ ' + l[k] : l[k].replace(/^✓\s*/, '');
+        Donnees.change([op('dates', d.id, { ...x, idees: l.join('\n') })]);
+        const n = dlg.querySelectorAll('.kdo')[k]; if (n) { n.focus({ preventScroll: true }); rebond(n); if (ok) { n.classList.add('joue'); navigator.vibrate?.(10); } }
+      },
       prendMail: () => prendMail(d.id), ignoreMail: () => ignoreMail(d.id),
       annuleRecette: () => { R.colle = null; R.er = ''; magie(); },
       supRecette: () => { const id = d.id, x = Donnees.etat.recettes[id]; R.plats.delete(id); Donnees.change([op('recettes', id, null)]); magie(); toast('Recette supprimée', () => { Donnees.change([op('recettes', id, x)]); if (R) magie(); }); },
       plus, chezMoi, ferme: () => ferme(), ouvre: () => voir('dates', d.id), voirTache: () => voir('taches', d.id), modifie: () => modifie(d.id), copie: async () => { try { await navigator.clipboard.writeText(d.n); toast('Adresse copiée'); } catch { toast(d.n); } }, magie: ouvreMagie, finir,
       notif: () => { try { localStorage.removeItem('memo.sansnotif'); } catch {} N.active_(); }, essai: () => N.test(),
       sansnotif: () => { try { localStorage.setItem('memo.sansnotif', '1'); } catch {} rend(); },
-      google: () => toast('Celui-ci vient de Google Agenda : c’est là-bas qu’il se modifie.'),
+      google: () => { Vu = null; dlg.className = ''; dlg.setAttribute('aria-label', d.t2); dlg.innerHTML = `${tete(h(d.t2))}<div class="corps vue"><p class="quand">${h(d.i2)}</p><p class="aide">Noté dans Google Agenda : c’est là-bas qu’il se modifie.</p></div><div class="pied"></div>`; ouvreDlg(); },
       prend: () => { ajouteCourses([d.n]); saisie = ''; rend(); const s = $('#saisie'); if (s) { s.value = ''; s.focus(); } },
       supDate: () => {
         const id = F.id, E = Donnees.etat, l = [['dates', E.dates[id]], ['proches', E.proches?.[id]]].filter(([, x]) => x), nom = l[0][1].nom;
@@ -423,15 +432,15 @@
     if ('coche' in c.dataset) { const l = c.closest('.li'); const { t, id } = l.dataset; coche(t, id, c.checked); const n = lignes().get(t + id); if (n) anime($('input', n), [{ transform: 'scale(.7)' }, { transform: 'scale(1.18)' }, { transform: 'none' }], { duration: 340 }); }
   });
   document.addEventListener('input', (e) => {
-    const c = e.target; if (c.id === 'saisie') { saisie = c.value; if (ecran === 'courses') rend(); } else if (R && c.name === 'rurl') R.url = c.value; else if (R && R.colle && c.name === 'rnom') R.colle.nom = c.value; else if (R && R.colle && c.name === 'rliste') R.colle.liste = c.value; else if (c.name && F) { F[c.name] = c.name === 'naissance' ? c.value.replace(/\D/g, '') : c.value; if (c.name === 'naissance') c.value = F.naissance;
-      if (F.type === 'anniv' && /^(jour|mois)$/.test(c.name) && !!(F.jour || F.mois) !== !!$('[data-r]', dlg)) fiche();
-      if (F.type === 'rdv' && c.name === 'adresse') { F.auto = ''; $('.aide', dlg).hidden = true; }
-      if (F.type === 'rdv' && c.name === 'nom' && (!F.adresse || F.auto)) { const p = procheDans(F.nom), a = $('.aide', dlg); F.adresse = p ? p.x.adresse : ''; F.auto = p ? 'Adresse de ' + p.x.nom + ', reprise de tes proches' : ''; $('[name=adresse]', dlg).value = F.adresse; a.textContent = F.auto; a.hidden = !p; } }
+    const c = e.target; if (c.id === 'saisie') { saisie = c.value; if (ecran === 'courses') rend(); } else if (R && c.dataset.k === 'rurl') R.url = c.value; else if (R && R.colle && c.dataset.k === 'rnom') R.colle.nom = c.value; else if (R && R.colle && c.dataset.k === 'rliste') R.colle.liste = c.value; else if (c.dataset.k && F) { F[c.dataset.k] = c.dataset.k === 'naissance' ? c.value.replace(/\D/g, '') : c.value; if (c.dataset.k === 'naissance') c.value = F.naissance;
+      if (F.type === 'anniv' && /^(jour|mois)$/.test(c.dataset.k) && !!(F.jour || F.mois) !== !!$('[data-r]', dlg)) fiche();
+      if (F.type === 'rdv' && c.dataset.k === 'adresse') { F.auto = ''; $('.aide', dlg).hidden = true; }
+      if (F.type === 'rdv' && c.dataset.k === 'nom' && (!F.adresse || F.auto)) { const p = procheDans(F.nom), a = $('.aide', dlg); F.adresse = p ? p.x.adresse : ''; F.auto = p ? 'Adresse de ' + p.x.nom + ', reprise de tes proches' : ''; $('[data-k=adresse]', dlg).value = F.adresse; a.textContent = F.auto; a.hidden = !p; } }
   });
   document.addEventListener('submit', async (e) => {
     e.preventDefault(); const f = e.target;
     if (f.dataset.f === 'fiche') return valide();
-    if (f.dataset.f === 'chez') { const a = $('[name=chez]', f).value.trim(); if (!/\p{L}{3}/u.test(a)) { $('.err', f).textContent = 'Écris ton adresse avec la ville.'; return; } Donnees.change([op('reglages', 'domicile', { nom: a })]); ferme(); toast('Adresse enregistrée. Les trajets arrivent.'); return; }
+    if (f.dataset.f === 'chez') { const a = $('[data-k=chez]', f).value.trim(); if (!/\p{L}{3}/u.test(a)) { $('.err', f).textContent = 'Écris ton adresse avec la ville.'; return; } Donnees.change([op('reglages', 'domicile', { nom: a })]); ferme(); toast('Adresse enregistrée. Les trajets arrivent.'); return; }
     if (f.dataset.f === 'recette') return litRecette();
     if (f.dataset.f === 'colle') { R.er = ''; if (!gardeRecette(R.colle.nom.trim(), R.colle.lien, R.colle.liste.split('\n'))) { R.er = 'Colle au moins un ingrédient.'; magie(); } return; }
     if (f.dataset.f === 'lien') { const b = $('.btn', f); b.disabled = true; b.textContent = 'Connexion…'; $('.err', f).textContent = ''; const er = await Donnees.relier($('#lien').value); if (er) { $('.err', f).textContent = er; b.disabled = false; b.textContent = 'Relier'; } else { rend(); entree(0, 26); N.verifie(); } return; }
