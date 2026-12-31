@@ -3,7 +3,7 @@
 const Donnees = (() => {
   const lis = (k, d) => { try { return JSON.parse(localStorage.getItem('memo.' + k)) ?? d; } catch { return d; } };
   const garde = (k, v) => { try { v === null ? localStorage.removeItem('memo.' + k) : localStorage.setItem('memo.' + k, JSON.stringify(v)); } catch {} };
-  const vide = () => ({ dates: {}, courses: {}, historique: {}, taches: {}, recettes: {}, propositions: {}, reglages: {}, agenda: [], push: null });
+  const vide = () => ({ dates: {}, courses: {}, historique: {}, taches: {}, recettes: {}, propositions: {}, reglages: {}, proches: {}, agenda: [], push: null });
   const RE = /^(https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec)#([\w-]{30,})$/;
   let lien = lis('lien', null), etat = Object.assign(vide(), lis('etat', {})), file = lis('file', []);
   let enCours = null, minuteur = 0, vu = 0, hors = false, ecoute = () => {}, alerte = () => {};

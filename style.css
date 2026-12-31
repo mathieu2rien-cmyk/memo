@@ -74,7 +74,7 @@ dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:rgba(28,26,20,.5)}
 .tete{display:flex;justify-content:space-between;align-items:center;padding:18px 20px 10px}
 .tete h2{font:700 26px/1.2 var(--num);letter-spacing:-.02em;color:var(--ink)}
-.rond{width:44px;height:44px;border-radius:22px;background:var(--bg);display:grid;place-items:center}
+.rond{flex:none;width:44px;height:44px;border-radius:22px;background:var(--bg);display:grid;place-items:center}
 .corps{overflow-y:auto;overscroll-behavior:contain;padding:4px 20px 8px;display:flex;flex-direction:column;gap:14px}
 .pied{padding:10px 20px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
 .seg{display:grid;grid-template-columns:1.25fr 1.25fr .85fr .75fr;background:var(--line);border-radius:23px;padding:3px;font-size:13px;font-weight:600}
@@ -157,8 +157,14 @@ nav button i svg{transition:color .2s}nav .on i{color:#fff}
 .lr2{display:flex;gap:20px;align-items:center;font-size:14px}.lr2 a{color:inherit;display:inline-flex;align-items:center}
 .plat small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
-/* Trajets */
-.traj{display:flex;flex-direction:column;gap:3px;font-size:14px;font-weight:400;color:var(--mute);padding:0 0 14px 58px}.traj b{color:var(--ink);font-weight:700}.traj .puces{margin-top:7px}.traj .puce{color:var(--ink)}
-a.puce{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}main .traj .puce{background:var(--bg)}
-.li .traj{padding:2px 0 6px}.prop .traj{padding:2px 0 0}
-.hb{display:block;width:100%;color:inherit}.hero .traj{padding:14px 0 0;margin-top:16px;border-top:2px solid rgba(255,255,255,.35);color:#fff;font-size:15px;font-weight:600}.hero .traj b{color:#fff;font-size:19px}main .hero .traj .puce{background:#fff}
+/* Fiches ouvertes au toucher */
+a.puce{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
+.vue{gap:16px;padding-bottom:14px}.quand{font-size:17px;display:flex;justify-content:space-between;gap:12px}.quand span{font:700 19px var(--num);white-space:nowrap}
+.adr{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:12px 18px;border-radius:18px;background:var(--bg);font-weight:500;overflow-wrap:anywhere}.adr span{flex:1}.adr svg{color:var(--mute)}
+.dep{font:700 26px/1.2 var(--num);letter-spacing:-.02em}
+.modes{display:flex;gap:26px;font-size:17px;font-weight:600}.mode{display:inline-flex;align-items:center;gap:9px}
+.entree{display:grid;grid-template-columns:1fr 1fr;gap:8px}.entree>div{background:var(--bg);border-radius:18px;padding:12px 16px}.entree .large{grid-column:1/-1}.entree small,.cad small{display:block;font-size:13px;color:var(--mute)}.entree b{font:700 22px/1.3 var(--num);overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}.entree p{white-space:pre-line;overflow-wrap:anywhere}
+.cad p{display:flex;justify-content:space-between;gap:12px;padding-top:4px}
+.quatre{display:grid;grid-template-columns:1fr 1fr;gap:8px}.aide{font-size:14px;color:var(--mute);margin:-6px 4px 0}
+.li .nomt{flex:1;display:flex;align-items:center;gap:10px;font-weight:500;min-height:38px}.li .nomt svg{color:#A19E95}
+.date>svg{color:#A19E95}
