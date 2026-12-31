@@ -1,11 +1,11 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s), vue = $('#vue'), dlg = $('#dlg'), nav = $('#nav');
   const h = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
-  const T = { maison: 'M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.500h-13A1.5 1.5 0 0 1 4 19z', anniv: 'M5 20v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M3 20h18M12 11V8M12 4v.5M5 15.5c2.3 2 4.7 2 7 0s4.7-2 7 0', courses: 'M4 9h16l-1.8 11H5.800zM8 9l3-5M16 9l-3-5', taches: 'M12 3.500a8.500 8.500 0 1 0 0 17a8.500 8.500 0 1 0 0-17M8.300 12.300l2.600 2.600 4.900-5.400', plus: 'M12 5v14M5 12h14', x: 'M6 6l12 12M18 6L6 18', fl: 'M9 5l7 7-7 7', magie: 'M10 4l1.700 4.800L16.500 10.500l-4.800 1.700L10 17l-1.700-4.800L3.500 10.500l4.800-1.700zM18 14l.9 2.600 2.600.9-2.600.9L18 21l-.9-2.600-2.600-.9 2.600-.9z', cloche: 'M6 16v-5a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4', bin: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13' };
+  const T = { maison: 'M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.500h-13A1.5 1.5 0 0 1 4 19z', anniv: 'M5 20v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M3 20h18M12 11V8M12 4v.5M5 15.5c2.3 2 4.7 2 7 0s4.7-2 7 0', courses: 'M4 9h16l-1.8 11H5.800zM8 9l3-5M16 9l-3-5', taches: 'M12 3.500a8.500 8.500 0 1 0 0 17a8.500 8.500 0 1 0 0-17M8.300 12.300l2.600 2.600 4.900-5.400', plus: 'M12 5v14M5 12h14', x: 'M6 6l12 12M18 6L6 18', fl: 'M9 5l7 7-7 7', magie: 'M10 4l1.700 4.800L16.500 10.500l-4.800 1.700L10 17l-1.700-4.800L3.500 10.500l4.800-1.700zM18 14l.9 2.600 2.600.9-2.600.9L18 21l-.9-2.600-2.600-.9 2.600-.9z', cloche: 'M6 16v-5a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4', mail: 'M4 6h16v12H4zM4 7l8 6 8-6', prise: 'M5 9h14M5 15h14', bin: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13' };
   const ic = (k, z = 24) => `<svg class="t i-${k}" width="${z}" height="${z}" viewBox="0 0 24 24" aria-hidden="true">${(k === 'taches' ? T[k].split(/(?=M8\.300)/) : k === 'magie' ? T[k].split(/(?=M18)/) : [T[k]]).map((d) => `<path d="${d}" pathLength="1"/>`).join('')}</svg>`;
   const im = (k, z = 26) => `<svg class="p" width="${z}" height="${z}" aria-hidden="true"><use href="#s-${k}"/></svg>`;
   const logo = (z) => `<svg class="logo" width="${z}" height="${z}" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="34" fill="#2F86FF"/><g transform="rotate(-8 60 60)"><rect class="feuille" x="25" y="25" width="70" height="70" rx="18" fill="#FFFFFF"/><path class="coche" pathLength="1" d="M44 62l12 12 21-26" fill="none" stroke="#FF2A1F" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
-  const MOTS = [['anniversaire', 'cadeau'], ['cadeau', 'cadeau'], ['dentiste', 'dent'], ['diner', 'assiette'], ['dejeuner', 'assiette'], ['resto', 'assiette'], ['restaurant', 'assiette'], ['brunch', 'assiette'], ['steak', 'steak'], ['viande', 'steak'], ['boeuf', 'steak'], ['jambon', 'steak'], ['poulet', 'poulet'], ['dinde', 'poulet'], ['pate', 'pates'], ['spaghetti', 'pates'], ['riz', 'riz'], ['avoine', 'riz'], ['sauce', 'sauce'], ['tomate', 'sauce'], ['lait', 'lait'], ['oeuf', 'oeuf'], ['banane', 'banane'], ['pain', 'pain'], ['tortilla', 'pain'], ['cafe', 'cafe'], ['the', 'cafe'], ['emmental', 'fromage'], ['fromage', 'fromage'], ['cheddar', 'fromage'], ['mozzarella', 'fromage'], ['thon', 'thon'], ['saumon', 'thon'], ['poisson', 'thon'], ['yaourt', 'yaourt'], ['skyr', 'yaourt'], ['creme', 'yaourt']];
+  const MOTS = [['anniversaire', 'cadeau'], ['colis', 'colis'], ['cadeau', 'cadeau'], ['dentiste', 'dent'], ['diner', 'assiette'], ['dejeuner', 'assiette'], ['resto', 'assiette'], ['restaurant', 'assiette'], ['brunch', 'assiette'], ['steak', 'steak'], ['viande', 'steak'], ['boeuf', 'steak'], ['jambon', 'steak'], ['poulet', 'poulet'], ['dinde', 'poulet'], ['pate', 'pates'], ['spaghetti', 'pates'], ['riz', 'riz'], ['avoine', 'riz'], ['sauce', 'sauce'], ['tomate', 'sauce'], ['lait', 'lait'], ['oeuf', 'oeuf'], ['banane', 'banane'], ['pain', 'pain'], ['tortilla', 'pain'], ['cafe', 'cafe'], ['the', 'cafe'], ['emmental', 'fromage'], ['fromage', 'fromage'], ['cheddar', 'fromage'], ['mozzarella', 'fromage'], ['thon', 'thon'], ['saumon', 'thon'], ['poisson', 'thon'], ['yaourt', 'yaourt'], ['skyr', 'yaourt'], ['creme', 'yaourt']];
   const icone = (n, d) => { const t = Recos.net(n).split(' '); const m = MOTS.find((x) => t.some((w) => w === x[0])); return m ? m[1] : d; };
 
   /* ---------- dates ---------- */
@@ -55,15 +55,20 @@
   /* ---------- écrans ---------- */
   let ecran = ['anniv', 'courses', 'taches'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'maison', saisie = '';
   const idees = (t) => t.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const m = /^(.*?)[\s,:-]*?(\d+(?:[.,]\d{1,2})?)\s*(?:€|euros?)$/i.exec(l); return m && m[1].trim() ? { n: m[1].trim(), p: m[2].replace('.', ',') + ' €' } : { n: l, p: '' }; });
-  const article = (id, x, t, z) => `<div class="li${x.fait ? ' fait' : ''}" data-t="${t}" data-id="${h(id)}"><div class="bin">${ic('bin')}</div><label class="gl"><input type="checkbox" data-coche ${x.fait ? 'checked' : ''}><span>${h(x.nom)}</span>${z ? im(icone(x.nom, 'sac')) : ''}<button class="sup" data-a="sup" aria-label="Supprimer ${h(x.nom)}">${ic('bin', 20)}</button></label></div>`;
+  const article = (id, x, t, z, pr) => `<div class="li${x.fait ? ' fait' : ''}" data-t="${t}" data-id="${h(id)}"><div class="bin">${ic('bin')}</div><label class="gl"><input type="checkbox" data-coche ${x.fait ? 'checked' : ''}><span>${h(x.nom)}</span>${z ? im(icone(x.nom, 'sac')) : ''}<button class="sup" data-a="sup" aria-label="Supprimer ${h(x.nom)}">${ic('bin', 20)}</button>${pr ? `<button class="prise" aria-label="Déplacer ${h(x.nom)} : flèches haut et bas">${ic('prise', 20)}</button>` : ''}</label></div>`;
   const parDate = (t, f) => Object.entries(Donnees.etat[t]).filter(([, x]) => f(x)).sort((a, b) => String(b[1].cree).localeCompare(String(a[1].cree)));
   const listeCourses = () => parDate('courses', (x) => !x.fait).concat(parDate('courses', (x) => x.fait));
+  // Les tâches suivent l'ordre choisi. Sans ordre, les plus récentes sont en haut.
+  const rang = (x) => +x.ordre || Date.parse(x.cree) || 0;
   const enSursis = new Map(); // tâches cochées, encore visibles quelques secondes
-  const aFaire = () => parDate('taches', (x) => !x.fait).concat(parDate('taches', (x) => x.fait).filter(([id]) => enSursis.has(id))).sort((a, b) => String(b[1].cree).localeCompare(String(a[1].cree)));
+  const aFaire = () => parDate('taches', (x) => !x.fait).concat(parDate('taches', (x) => x.fait).filter(([id]) => enSursis.has(id))).sort((a, b) => rang(b[1]) - rang(a[1]));
   const cAFaire = () => { const l = aFaire(); return l.length ? `<section class="carte"><h2>À faire</h2>${l.map(([id, x]) => article(id, x, 'taches')).join('')}</section>` : ''; };
   const cCourses = () => { const l = listeCourses(); return `<section class="carte mac"><h2>Courses</h2>${l.length ? l.map(([id, x]) => article(id, x, 'courses', 1)).join('') : '<p class="vide">Ta liste est vide.</p>'}</section>`; };
   const cMagie = (c = '') => `<button class="magie ${c}" data-a="magie">${ic('magie', 30)}<span><b>Recos magiques</b>Ce que tu rachètes d’habitude</span>${ic('fl', 22)}</button>`;
   const ligneDate = (e) => `<button class="date" ${e.g ? 'data-a="google"' : `data-a="ouvre" data-id="${h(e.id)}"`}><span class="ic${e.an ? ' an' : ''}">${im(e.ic)}</span><span class="x"><b>${h(e.t)}</b><small>${infoDate(e)}</small></span>${cj(jours(e.d))}</button>`;
+  const props = () => Object.entries(Donnees.etat.propositions || {}).filter(([, x]) => !x.etat && (x.type === 'colis' || x.date >= auj())).sort((a, b) => (a[1].type === 'colis' ? 0 : 1) - (b[1].type === 'colis' ? 0 : 1) || (a[1].date + a[1].heure).localeCompare(b[1].date + b[1].heure));
+  const infoProp = (x) => x.type === 'colis' ? x.info || 'Prêt à retirer' : infoDate({ d: x.date, h: x.heure });
+  const cMails = () => { const l = props(); return l.length ? `<section class="carte"><h2>Vu dans tes mails</h2>${l.slice(0, 5).map(([id, x]) => `<div class="prop" data-id="${h(id)}"><span class="ic">${im(x.type === 'colis' ? 'colis' : icone(x.nom, 'epingle'))}</span><div><b>${h(x.nom)}</b><small>${h(infoProp(x))}</small><span class="puces"><button class="puce fort" data-a="prendMail" data-id="${h(id)}">Ajouter</button><button class="puce" data-a="ignoreMail" data-id="${h(id)}">Ignorer</button></span></div></div>`).join('')}</section>` : ''; };
   const statut = () => Donnees.hors ? `<span class="etat">Hors connexion${Donnees.attente ? '<br>changements gardés ici' : ''}</span>` : '';
   const titre = (t, l) => `<header class="top">${l ? logo(44) : ''}<h1>${t}</h1>${statut()}</header>`;
 
@@ -114,7 +119,7 @@
       const hero = p ? `<button class="hero" ${p.g ? 'data-a="google"' : `data-a="ouvre" data-id="${h(p.id)}"`}><span class="s">${n === 0 ? 'Aujourd’hui' : 'Prochaine date'}</span><span class="g${mot && mot !== 'Jour J' ? ' mot' : ''}"${mot ? '' : ` data-n="${n}"`}>${mot || jj(n)}</span><b>${h(p.t)}</b><small>${infoDate(p)}</small>${n > 1 && n <= 14 ? `<span class="barres" aria-hidden="true">${'<i></i>'.repeat(n)}</span>` : ''}</button>`
         : `<button class="hero" data-a="plus"><span class="s">Prochaine date</span><span class="g mot">Rien de prévu</span><small>Touche ici pour ajouter un rendez-vous ou un anniversaire.</small></button>`;
       const suite = l.slice(1);
-      return titre('À venir', 1) + cNotif() + `<div class="gr"><div class="col">${hero}<div class="col tel">${cAFaire()}</div>${suite.length ? `<section class="carte"><h2>Ensuite</h2>${suite.slice(0, 30).map(ligneDate).join('')}</section>` : ''}</div><div class="col mac">${cAFaire()}${cCourses()}${cMagie()}</div></div>` + piedNotif();
+      return titre('À venir', 1) + cNotif() + `<div class="gr"><div class="col">${hero}${cMails()}<div class="col tel">${cAFaire()}</div>${suite.length ? `<section class="carte"><h2>Ensuite</h2>${suite.slice(0, 30).map(ligneDate).join('')}</section>` : ''}</div><div class="col mac">${cAFaire()}${cCourses()}${cMagie()}</div></div>` + piedNotif();
     },
     anniv() {
       const l = annivs(), p = l[0]; if (!p) return titre('Anniversaires') + `<button class="hero" data-a="plus"><span class="g mot">Aucun pour l’instant</span><small>Touche ici pour ajouter le premier.</small></button>`;
@@ -130,14 +135,14 @@
     taches() {
       const l = aFaire(), lim = Date.now() - 30 * 864e5, f = Object.entries(Donnees.etat.taches).filter(([id, x]) => x.fait && !enSursis.has(id) && Date.parse(x.fait) > lim).sort((a, b) => b[1].fait.localeCompare(a[1].fait));
       return titre('Tâches') + `<form data-f="taches"><input class="champ" id="saisie" autocomplete="off" enterkeyhint="done" maxlength="200" aria-label="Ajouter une tâche" placeholder="Ajouter une tâche" value="${h(saisie)}"></form>`
-        + (l.length ? `<section class="carte">${l.map(([id, x]) => article(id, x, 'taches')).join('')}</section>` : '<p class="vide" style="padding:8px 4px">Rien à faire.</p>') + (f.length ? `<section class="carte"><h2>Terminées</h2>${f.map(([id, x]) => article(id, x, 'taches')).join('')}</section>` : '');
+        + (l.length ? `<section class="carte">${l.map(([id, x]) => article(id, x, 'taches', 0, l.length > 1)).join('')}</section>` : '<p class="vide" style="padding:8px 4px">Rien à faire.</p>') + (f.length ? `<section class="carte"><h2>Terminées</h2>${f.map(([id, x]) => article(id, x, 'taches')).join('')}</section>` : '');
     }
   };
   const ONG = [['maison', 'Accueil'], ['anniv', 'Anniversaires'], ['courses', 'Courses'], ['taches', 'Tâches']];
   function rend() {
     document.body.classList.toggle('sansnav', !Donnees.relie);
     if (!Donnees.relie) { if (!$('#lien')) { vue.className = 'accueil'; vue.innerHTML = `${logo(120)}<h1>Mémo</h1><form data-f="lien"><label for="lien">Colle ton lien secret pour relier Mémo à ton compte Google.</label><input class="champ" id="lien" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/…"><button class="btn">Relier</button><p class="err" role="alert"></p></form>`; } return; }
-    if (glisse) { glisse.apres = true; return; }
+    if (glisse || tri) { (tri || glisse).apres = true; return; }
     const a = document.activeElement, id = a && a.id === 'saisie', sel = id && a.selectionStart;
     const html = V[ecran]();
     if (html !== rendu.html || ecran !== rendu.ecran) {
@@ -188,6 +193,15 @@
     if (on) { enSursis.set(id, setTimeout(() => { enSursis.delete(id); rend(); }, 4000)); toast('Tâche terminée', () => coche(t, id, false)); }
     Donnees.change([op(t, id, { ...x, fait: on ? cree() : '' })]);
   }
+  const classe = (id, e) => { const x = Donnees.etat.propositions[id]; return x ? [op('propositions', id, { ...x, etat: e })] : []; };
+  function prendMail(id) {
+    const x = Donnees.etat.propositions[id]; if (!x) return;
+    if (x.type !== 'colis') { F = { type: 'rdv', nom: x.nom, date: x.date, heure: x.heure, jour: 1, mois: 1, naissance: '', idees: '', rappels: DEF.rdv, prop: id }; return fiche(); }
+    const t = Donnees.id(), nom = (x.nom + (x.info ? ' : ' + x.info : '')).slice(0, 200);
+    Donnees.change([op('taches', t, { nom, fait: '', cree: cree(), ordre: '' }), ...classe(id, 'oui')]);
+    toast('Ajouté à tes tâches', () => Donnees.change([op('taches', t, null), op('propositions', id, x)]));
+  }
+  function ignoreMail(id) { const x = Donnees.etat.propositions[id]; if (!x) return; Donnees.change(classe(id, 'non')); toast('Suggestion ignorée', () => Donnees.change([op('propositions', id, x)])); }
   function supprime(t, id) { const x = Donnees.etat[t][id]; if (!x) return; Donnees.change([op(t, id, null)]); toast('« ' + x.nom + ' » supprimé', () => Donnees.change([op(t, id, x)])); }
   function finir() {
     const f = Object.entries(Donnees.etat.courses).filter(([, x]) => x.fait), histo = f.map(([, x]) => op('historique', Donnees.id(), { date: auj(), nom: x.nom }));
@@ -240,8 +254,9 @@
   function valide() {
     const er = (m) => { $('.err', dlg).textContent = m; }, nom = F.nom.trim();
     if (!nom) return er(F.type === 'anniv' ? 'Il manque le prénom.' : 'Il manque le nom.');
-    if (F.type === 'courses') { const r = ajouteCourses([nom]); ferme(); aller('courses'); if (r.deja.length) toast('Déjà dans ta liste'); return; }
-    if (F.type === 'taches') { Donnees.change([op('taches', Donnees.id(), { nom, fait: '', cree: cree() })]); ferme(); if (ecran !== 'maison') aller('taches'); return; }
+    const vu = F.prop ? classe(F.prop, 'oui') : [];
+    if (F.type === 'courses') { const r = ajouteCourses([nom]); if (vu.length) Donnees.change(vu); ferme(); aller('courses'); if (r.deja.length) toast('Déjà dans ta liste'); return; }
+    if (F.type === 'taches') { Donnees.change([op('taches', Donnees.id(), { nom, fait: '', cree: cree(), ordre: '' }), ...vu]); ferme(); if (ecran !== 'maison') aller('taches'); return; }
     const v = { type: F.type, nom, date: F.date, heure: F.heure, rappels: RAP[F.type].map((x) => x[0]).filter((k) => F.rappels.includes(k)).join(','), naissance: '', idees: '' };
     if (F.type === 'anniv') {
       const max = new Date(Date.UTC(2024, F.mois, 0)).getUTCDate(); if (+F.jour > max) return er(`Il n’y a que ${max} jours en ${MOIS[F.mois - 1]}.`);
@@ -251,24 +266,50 @@
       if (!/^\d{4}-\d\d-\d\d$/.test(F.date)) return er('Il manque la date.'); if (!F.heure) return er('Il manque l’heure.');
       if (F.date < auj()) return er('Cette date est déjà passée.');
     }
-    const neuf = !F.id; Donnees.change([op('dates', F.id || Donnees.id(), v)]); ferme(); toast(neuf ? (!v.rappels ? 'Ajouté' : (Donnees.etat.push?.appareils || []).length ? 'Ajouté, avec ses rappels' : 'Ajouté. Active les notifications sur l’accueil pour être prévenu.') : 'Enregistré');
+    const neuf = !F.id; Donnees.change([op('dates', F.id || Donnees.id(), v), ...vu]); ferme(); toast(neuf ? (!v.rappels ? 'Ajouté' : (Donnees.etat.push?.appareils || []).length ? 'Ajouté, avec ses rappels' : 'Ajouté. Active les notifications sur l’accueil pour être prévenu.') : 'Enregistré');
   }
 
   /* ---------- recos magiques ---------- */
   let R = null;
-  const ouvreMagie = () => { R = { choix: new Set(), plats: new Set(), chez: new Set(), nb: 3, c: Recos.calcule(Donnees.etat.historique, Donnees.etat.courses, auj()) }; magie(); };
-  const choisis = () => { const m = new Map(); R.choix.forEach((n) => m.set(Recos.net(n), n)); R.c.repas.filter((p) => R.plats.has(p.n)).forEach((p) => p.aj.forEach((a) => { const c = Recos.net(a); if (!R.chez.has(c) && !R.c.liste.has(c) && !m.has(c)) m.set(c, a); })); return [...m.values()]; };
+  const ouvreMagie = () => { R = { choix: new Set(), plats: new Set(), chez: new Set(), nb: 3, url: '', lit: false, colle: null, c: Recos.calcule(Donnees.etat.historique, Donnees.etat.courses, auj()) }; magie(); };
+  const BASIQUES = new Set(['sel', 'poivre']);
+  const recettes = () => Object.entries(Donnees.etat.recettes || {}).sort((a, b) => String(b[1].cree).localeCompare(String(a[1].cree))).map(([id, x]) => ({ n: x.nom, k: id, lien: /^https?:\/\//.test(x.lien) ? x.lien : '', aj: x.ingredients.split('\n').filter(Boolean), perso: true }));
+  const plats = () => recettes().concat(R.c.repas.map((p) => ({ ...p, k: p.n })));
+  function gardeRecette(nom, lien, l) {
+    const aj = Recos.ingredients(l); if (!aj.length) return false;
+    const deja = lien && recettes().find((x) => x.lien === lien), id = deja ? deja.k : Donnees.id();
+    Donnees.change([op('recettes', id, { nom: (nom || 'Ma recette').slice(0, 120), lien, ingredients: aj.join('\n').slice(0, 1900), cree: cree() })]);
+    aj.forEach((a) => { const c = Recos.net(a); if (BASIQUES.has(c)) R.chez.add(c); });
+    R.plats.add(id); R.url = ''; R.colle = null; magie();
+    const p = cible('p', id)[0]; if (p) p.closest('.plat').scrollIntoView({ block: 'start', behavior: calme.matches ? 'auto' : 'smooth' });
+    return true;
+  }
+  async function litRecette() {
+    if (R.lit) return; const ici = R, m = /https?:\/\/\S+/.exec(R.url) || /^(?:www\.)?[\w-]+(?:\.[\w-]+)+\/\S+$/.exec(R.url.trim());
+    if (!m) { R.er = 'Colle le lien complet de la recette.'; return magie(); }
+    const url = (/^http/.test(m[0]) ? '' : 'https://') + m[0]; R.lit = true; R.er = ''; magie();
+    const j = await Donnees.action({ a: 'recette', url }); if (R !== ici) return; R.lit = false;
+    if (j && j.recette && gardeRecette(j.recette.nom, url, j.recette.ingredients)) return;
+    if (!j) { R.er = 'Pas de connexion. Réessaie dans un instant.'; return magie(); }
+    R.colle = { lien: url, nom: '', liste: '' }; magie(); $('[name=rliste]', dlg)?.scrollIntoView({ block: 'center' });
+  }
+  const cRecette = () => R.colle ? `<form data-f="colle" class="recette"><p>Ce site ne laisse pas lire sa recette. Copie sa liste d’ingrédients et colle-la ici.</p><input class="champ" name="rnom" maxlength="120" autocomplete="off" aria-label="Nom de la recette" placeholder="Nom de la recette" value="${h(R.colle.nom)}"><textarea class="champ" name="rliste" rows="4" maxlength="3000" aria-label="Ingrédients, un par ligne" placeholder="Un ingrédient par ligne">${h(R.colle.liste)}</textarea><p class="err" role="alert">${h(R.er || '')}</p><div class="puces"><button class="puce fort">Garder la recette</button><button type="button" class="puce" data-a="annuleRecette">Annuler</button></div></form>`
+    : `<form data-f="recette" class="recette"><div class="lr"><input class="champ" name="rurl" type="text" inputmode="url" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="600" aria-label="Lien de la recette" placeholder="Lien Marmiton, 750g…" value="${h(R.url)}"><button class="puce fort" ${R.lit ? 'disabled' : ''}>${R.lit ? 'Lecture…' : 'Lire'}</button></div><p class="err" role="alert">${h(R.er || '')}</p></form>`;
+  const choisis = () => { const m = new Map(); R.choix.forEach((n) => m.set(Recos.net(n), n)); plats().filter((p) => R.plats.has(p.k)).forEach((p) => p.aj.forEach((a) => { const c = Recos.net(a); if (!R.chez.has(c) && !R.c.liste.has(c) && !m.has(c)) m.set(c, a); })); return [...m.values()]; };
   function magie() {
     const haut = $('.corps', dlg)?.scrollTop || 0, { racheter, souvent, base, repas, liste } = R.c, n = choisis().length;
     const puces = (l) => `<div class="puces">${l.map((x) => `<button class="puce" data-c="${h(x)}" aria-pressed="${R.choix.has(x)}">${h(x)}</button>`).join('')}</div>`;
+    const plat = (p) => { const on = R.plats.has(p.k); return `<label class="plat"><input type="checkbox" data-p="${h(p.k)}" ${on ? 'checked' : ''}><span><b>${h(p.n)}</b><small>${on ? 'Enlève ce que tu as déjà' : h(p.aj.map((a, i) => i ? a.toLowerCase() : a).join(', '))}</small></span></label>${on ? `<div class="ings"><div class="puces">${p.aj.map((a) => { const c = Recos.net(a), note = liste.has(c), oui = !note && !R.chez.has(c); return `<button class="puce${oui ? '' : ' off'}" data-i="${h(a)}" aria-pressed="${oui}" ${note ? 'disabled' : ''}>${h(a)}${note ? ' (déjà noté)' : ''}</button>`; }).join('')}</div>${p.perso ? `<div class="lr2">${p.lien ? `<a class="lien" href="${h(p.lien)}" target="_blank" rel="noopener noreferrer">Voir la recette</a>` : ''}<button class="lien" data-a="supRecette" data-id="${h(p.k)}">Supprimer</button></div>` : ''}</div>` : ''}`; };
     dlg.setAttribute('aria-label', 'Recos magiques'); dlg.className = 'mag';
     dlg.innerHTML = `${tete('Recos magiques')}<div class="corps">
       ${racheter.length ? `<section><div class="entete"><h3>Sûrement à racheter</h3><button class="lien" data-a="tout">Tout prendre</button></div><div class="tuiles">${racheter.map((x) => `<button class="tuile" data-c="${h(x.nom)}" aria-pressed="${R.choix.has(x.nom)}">${im(icone(x.nom, 'sac'), 32)}<span>${h(x.nom)}<small>il y a ${x.depuis} jour${x.depuis > 1 ? 's' : ''}</small></span></button>`).join('')}</div></section>` : ''}
       ${base.length ? `<section><h3 style="padding-bottom:10px">${souvent.length || racheter.length ? 'Les classiques' : 'Pour démarrer, les classiques'}</h3>${puces(base)}</section>` : ''}
-      <section><h3 style="padding-bottom:4px">Repas simples et pas chers</h3>${repas.slice(0, R.nb).map((p) => { const on = R.plats.has(p.n); return `<label class="plat"><input type="checkbox" data-p="${h(p.n)}" ${on ? 'checked' : ''}><span><b>${h(p.n)}</b><small>${on ? 'Enlève ce que tu as déjà' : h(p.aj.map((a, i) => i ? a.toLowerCase() : a).join(', '))}</small></span></label>${on ? `<div class="ings puces">${p.aj.map((a) => { const c = Recos.net(a), note = liste.has(c), oui = !note && !R.chez.has(c); return `<button class="puce${oui ? '' : ' off'}" data-i="${h(a)}" aria-pressed="${oui}" ${note ? 'disabled' : ''}>${h(a)}${note ? ' (déjà noté)' : ''}</button>`; }).join('')}</div>` : ''}`; }).join('')}${R.nb < repas.length ? '<button class="lien" data-a="encore">Voir d’autres idées</button>' : ''}</section>
+      <section><h3 style="padding-bottom:10px">Depuis une recette</h3>${cRecette()}${recettes().map(plat).join('')}</section>
+      <section><h3 style="padding-bottom:4px">Repas simples et pas chers</h3>${repas.slice(0, R.nb).map((p) => plat({ ...p, k: p.n })).join('')}${R.nb < repas.length ? '<button class="lien" data-a="encore">Voir d’autres idées</button>' : ''}</section>
       ${souvent.length ? `<section><h3 style="padding-bottom:10px">Tu en prends souvent</h3>${puces(souvent)}</section>` : ''}
       </div><div class="pied"><button class="btn" data-a="ajMagie" ${n ? '' : 'disabled'}>${n ? `Ajouter ${n} article${n > 1 ? 's' : ''}` : 'Choisis ce que tu veux'}</button></div>`;
-    ouvreDlg(); $('.corps', dlg).scrollTop = haut;
+    const foc = dlg.contains(document.activeElement) && document.activeElement.name;
+    ouvreDlg(); $('.corps', dlg).scrollTop = haut; if (foc && $(`[name=${foc}]`, dlg)) $(`[name=${foc}]`, dlg).focus({ preventScroll: true });
   }
   const bascule = (s, k) => { s.has(k) ? s.delete(k) : s.add(k); };
 
@@ -292,6 +333,9 @@
     if (d.i) { bascule(R.chez, Recos.net(d.i)); magie(); return cible('i', d.i).forEach(rebond); }
     if (d.a === 'sup') { e.preventDefault(); const l = b.closest('.li'); return supprime(l.dataset.t, l.dataset.id); }
     ({
+      prendMail: () => prendMail(d.id), ignoreMail: () => ignoreMail(d.id),
+      annuleRecette: () => { R.colle = null; R.er = ''; magie(); },
+      supRecette: () => { const id = d.id, x = Donnees.etat.recettes[id]; R.plats.delete(id); Donnees.change([op('recettes', id, null)]); magie(); toast('Recette supprimée', () => { Donnees.change([op('recettes', id, x)]); if (R) magie(); }); },
       plus, ferme: () => ferme(), ouvre: () => modifie(d.id), magie: ouvreMagie, finir,
       notif: () => { try { localStorage.removeItem('memo.sansnotif'); } catch {} N.active_(); }, essai: () => N.test(),
       sansnotif: () => { try { localStorage.setItem('memo.sansnotif', '1'); } catch {} rend(); },
@@ -299,28 +343,84 @@
       prend: () => { ajouteCourses([d.n]); saisie = ''; rend(); const s = $('#saisie'); if (s) { s.value = ''; s.focus(); } },
       supDate: () => { const id = F.id; ferme(); supprime('dates', id); },
       tout: () => { const l = R.c.racheter.map((x) => x.nom), t = l.every((n) => R.choix.has(n)); l.forEach((n) => t ? R.choix.delete(n) : R.choix.add(n)); magie(); },
-      encore: () => { const n = R.nb; R.nb += 4; magie(); [...dlg.querySelectorAll('.plat')].slice(n).forEach((x, i) => anime(x, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: i * 40 })); }, logo: () => joue($('.lg', nav)),
+      encore: () => { const n = R.nb + recettes().length; R.nb += 4; magie(); [...dlg.querySelectorAll('.plat')].slice(n).forEach((x, i) => anime(x, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: i * 40 })); }, logo: () => joue($('.lg', nav)),
       ajMagie: () => { const r = ajouteCourses(choisis()); ferme(); toast(r.n + (r.n > 1 ? ' articles ajoutés' : ' article ajouté')); }
     })[d.a]?.();
   });
   document.addEventListener('change', (e) => {
     const c = e.target;
-    if (c.dataset.p) { const p = c.dataset.p; bascule(R.plats, p); magie(); const x = cible('p', p)[0]; rebond(x); const g = x.closest('.plat').nextElementSibling; if (R.plats.has(p) && g) [...g.children].forEach((y, i) => anime(y, [{ opacity: 0, transform: 'translateY(-10px) scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: i * 40, easing: RESSORT })); return; }
+    if (c.dataset.p) { const p = c.dataset.p; bascule(R.plats, p); magie(); const x = cible('p', p)[0]; rebond(x); const g = x.closest('.plat').nextElementSibling; if (R.plats.has(p) && g) [...g.firstElementChild.children].forEach((y, i) => anime(y, [{ opacity: 0, transform: 'translateY(-10px) scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: i * 40, easing: RESSORT })); return; }
     if ('coche' in c.dataset) { const l = c.closest('.li'); const { t, id } = l.dataset; coche(t, id, c.checked); const n = lignes().get(t + id); if (n) anime($('input', n), [{ transform: 'scale(.7)' }, { transform: 'scale(1.18)' }, { transform: 'none' }], { duration: 340 }); }
   });
   document.addEventListener('input', (e) => {
-    const c = e.target; if (c.id === 'saisie') { saisie = c.value; if (ecran === 'courses') rend(); } else if (c.name && F) { F[c.name] = c.name === 'naissance' ? c.value.replace(/\D/g, '') : c.value; if (c.name === 'naissance') c.value = F.naissance; }
+    const c = e.target; if (c.id === 'saisie') { saisie = c.value; if (ecran === 'courses') rend(); } else if (R && c.name === 'rurl') R.url = c.value; else if (R && R.colle && c.name === 'rnom') R.colle.nom = c.value; else if (R && R.colle && c.name === 'rliste') R.colle.liste = c.value; else if (c.name && F) { F[c.name] = c.name === 'naissance' ? c.value.replace(/\D/g, '') : c.value; if (c.name === 'naissance') c.value = F.naissance; }
   });
   document.addEventListener('submit', async (e) => {
     e.preventDefault(); const f = e.target;
     if (f.dataset.f === 'fiche') return valide();
+    if (f.dataset.f === 'recette') return litRecette();
+    if (f.dataset.f === 'colle') { R.er = ''; if (!gardeRecette(R.colle.nom.trim(), R.colle.lien, R.colle.liste.split('\n'))) { R.er = 'Colle au moins un ingrédient.'; magie(); } return; }
     if (f.dataset.f === 'lien') { const b = $('.btn', f); b.disabled = true; b.textContent = 'Connexion…'; $('.err', f).textContent = ''; const er = await Donnees.relier($('#lien').value); if (er) { $('.err', f).textContent = er; b.disabled = false; b.textContent = 'Relier'; } else { rend(); entree(0, 26); N.verifie(); } return; }
     const n = saisie.trim(); if (!n) return; saisie = ''; $('#saisie').value = '';
-    if (f.dataset.f === 'courses') { const r = ajouteCourses([n]); if (!r.n) { rend(); toast('Déjà dans ta liste'); } } else Donnees.change([op('taches', Donnees.id(), { nom: n[0].toUpperCase() + n.slice(1), fait: '', cree: cree() })]);
+    if (f.dataset.f === 'courses') { const r = ajouteCourses([n]); if (!r.n) { rend(); toast('Déjà dans ta liste'); } } else Donnees.change([op('taches', Donnees.id(), { nom: n[0].toUpperCase() + n.slice(1), fait: '', cree: cree(), ordre: '' })]);
+  });
+  // Déplacer une tâche : appui long au doigt, glisser à la souris, ou par la poignée
+  let tri = null, attente = 0;
+  const deplacable = (l) => l && l.dataset.t === 'taches' && [...l.parentElement.children].filter((x) => x.matches('.li')).length > 1 && !(l.matches('.fait') && !enSursis.has(l.dataset.id));
+  function souleve(l, x, y) {
+    glisse = null; const g = $('.gl', l); g.style.transform = '';
+    const L = [...l.parentElement.children].filter((e) => e.matches('.li'));
+    tri = { l, L, y, cy: y, s0: scrollY, de: L.indexOf(l), a: L.indexOf(l), R: L.map((e) => { const r = e.getBoundingClientRect(); return { t: r.top, h: r.height }; }) };
+    l.classList.add('leve'); l.parentElement.classList.add('tri'); document.body.classList.add('entri'); navigator.vibrate?.(10); tri.raf = requestAnimationFrame(defile);
+  }
+  function pose() {
+    const { l, L, R: Z, de } = tri, h0 = Z[de].h, haut = Z[0].t - Z[de].t, bas = Z[L.length - 1].t + Z[L.length - 1].h - Z[de].t - h0;
+    const dy = Math.max(haut, Math.min(bas, tri.cy - tri.y + scrollY - tri.s0)), m = Z[de].t + dy + h0 / 2;
+    let a = de; L.forEach((e, i) => { const c = Z[i].t + Z[i].h / 2; if (i < de && m < c + h0 / 2) a = Math.min(a, i); if (i > de && m > c - h0 / 2) a = Math.max(a, i); });
+    tri.a = a; l.style.transform = `translateY(${dy}px) scale(1.02)`;
+    L.forEach((e, i) => { if (i !== de) e.style.transform = i > de && i <= a ? `translateY(${-h0}px)` : i < de && i >= a ? `translateY(${h0}px)` : ''; });
+  }
+  function defile() { if (!tri) return; const v = tri.cy < 90 ? -7 : tri.cy > innerHeight - (grand.matches ? 60 : 150) ? 7 : 0; if (v) { scrollBy(0, v); pose(); } tri.raf = requestAnimationFrame(defile); }
+  function range1(ids, de, a) {
+    if (de === a) return; const T = Donnees.etat.taches, o = ids.slice(), id = o.splice(de, 1)[0]; o.splice(a, 0, id);
+    const hh = a > 0 ? rang(T[o[a - 1]]) : 0, bb = a < o.length - 1 ? rang(T[o[a + 1]]) : 0;
+    const v = !hh ? Math.max(Date.now(), bb + 1000) : !bb ? hh - 60000 : (hh + bb) / 2;
+    if ((hh && v >= hh) || (bb && v <= bb)) { const n = Date.now(); return Donnees.change(o.map((k, i) => op('taches', k, { ...T[k], ordre: String(n - i * 60000) }))); }
+    Donnees.change([op('taches', id, { ...T[id], ordre: String(v) })]);
+  }
+  function depose(annule) {
+    const t = tri; cancelAnimationFrame(t.raf); bloque = Date.now(); tri = null; document.body.classList.remove('entri');
+    const avant = new Map([...lignes()].map(([k, x]) => [k, x.getBoundingClientRect().top]));
+    t.L.forEach((e) => { e.style.transition = 'none'; e.style.transform = ''; }); t.l.classList.remove('leve'); t.l.parentElement.classList.remove('tri');
+    if (!annule && t.a !== t.de) { t.a > t.de ? t.L[t.a].after(t.l) : t.L[t.a].before(t.l); }
+    glissements(avant); t.L.forEach((e) => { e.style.transition = ''; });
+    if (!annule) range1(t.L.map((e) => e.dataset.id), t.de, t.a); if (t.apres) setTimeout(rend, 0);
+  }
+  document.addEventListener('pointerdown', (e) => {
+    const l = e.target.closest('.li'); clearTimeout(attente); if (tri || e.button > 0 || !deplacable(l) || e.target.closest('.sup')) return;
+    const p = { l, x: e.clientX, y: e.clientY, souris: e.pointerType === 'mouse' }; prise = p;
+    if (e.target.closest('.prise')) { e.preventDefault(); return souleve(l, p.x, p.y); }
+    if (!p.souris) attente = setTimeout(() => { if (prise === p && l.isConnected && !(glisse && glisse.ok)) souleve(l, p.x, p.y); }, 380);
+  });
+  let prise = null;
+  document.addEventListener('pointermove', (e) => {
+    if (tri) { tri.cy = e.clientY; return pose(); }
+    if (!prise) return; const d = Math.hypot(e.clientX - prise.x, e.clientY - prise.y);
+    if (prise.souris) { if (d > 6 && prise.l.isConnected) { const p = prise; souleve(p.l, p.x, p.y); tri.cy = e.clientY; pose(); } } else if (d > 8) { clearTimeout(attente); prise = null; }
+  });
+  document.addEventListener('pointerup', () => { clearTimeout(attente); prise = null; if (tri) depose(false); });
+  document.addEventListener('pointercancel', () => { clearTimeout(attente); prise = null; if (tri) depose(true); });
+  document.addEventListener('touchmove', (e) => { if (tri) e.preventDefault(); }, { passive: false });
+  document.addEventListener('contextmenu', (e) => { if (tri || (prise && !prise.souris)) e.preventDefault(); });
+  document.addEventListener('dragstart', (e) => { if (e.target.closest?.('.li')) e.preventDefault(); });
+  document.addEventListener('keydown', (e) => {
+    const b = e.target.closest?.('.prise'); if (!b || !/^Arrow(Up|Down)$/.test(e.key)) return; e.preventDefault();
+    const l = b.closest('.li'), ids = [...l.parentElement.children].filter((x) => x.matches('.li')).map((x) => x.dataset.id), i = ids.indexOf(l.dataset.id), a = i + (e.key === 'ArrowUp' ? -1 : 1);
+    if (a < 0 || a >= ids.length) return; range1(ids, i, a); $('.prise', lignes().get('taches' + ids[i]))?.focus();
   });
   // Glisser vers la gauche pour supprimer
   let glisse = null, bloque = 0;
-  document.addEventListener('pointerdown', (e) => { const g = e.target.closest('.gl'); if (g && e.pointerType === 'touch') glisse = { g, x: e.clientX, y: e.clientY, dx: 0, ok: false }; });
+  document.addEventListener('pointerdown', (e) => { const g = e.target.closest('.gl'); if (g && !tri && e.pointerType === 'touch') glisse = { g, x: e.clientX, y: e.clientY, dx: 0, ok: false }; });
   document.addEventListener('pointermove', (e) => {
     if (!glisse) return; const dx = e.clientX - glisse.x; if (!glisse.ok) { if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(e.clientY - glisse.y)) return; glisse.ok = true; }
     glisse.dx = Math.min(0, Math.max(-140, dx)); glisse.g.style.transform = `translateX(${glisse.dx}px)`;

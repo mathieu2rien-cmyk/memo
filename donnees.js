@@ -3,7 +3,7 @@
 const Donnees = (() => {
   const lis = (k, d) => { try { return JSON.parse(localStorage.getItem('memo.' + k)) ?? d; } catch { return d; } };
   const garde = (k, v) => { try { v === null ? localStorage.removeItem('memo.' + k) : localStorage.setItem('memo.' + k, JSON.stringify(v)); } catch {} };
-  const vide = () => ({ dates: {}, courses: {}, historique: {}, taches: {}, agenda: [], push: null });
+  const vide = () => ({ dates: {}, courses: {}, historique: {}, taches: {}, recettes: {}, propositions: {}, agenda: [], push: null });
   const RE = /^(https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec)#([\w-]{30,})$/;
   let lien = lis('lien', null), etat = Object.assign(vide(), lis('etat', {})), file = lis('file', []);
   let enCours = null, minuteur = 0, vu = 0, hors = false, ecoute = () => {}, alerte = () => {};
@@ -55,7 +55,7 @@ const Donnees = (() => {
     // Notifications : enregistre cet appareil, le retire ou lui envoie un essai
     async action(plus) {
       if (!lien) return null;
-      try { const j = await appel([], lien, plus); if (!j.ok) return null; etat.push = j.etat.push; garde('etat', etat); hors = false; return j; } catch { return null; }
+      try { const j = await appel([], lien, plus); if (!j.ok) return null; if (j.etat) { etat.push = j.etat.push; garde('etat', etat); } hors = false; return j; } catch { return null; }
     },
     synchro, frais() { if (Date.now() - vu > 20000) synchro(); },
     surChange(f, a) { ecoute = f; alerte = a; },

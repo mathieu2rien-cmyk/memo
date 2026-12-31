@@ -1,5 +1,5 @@
 // Garde l'interface disponible hors connexion. Les données ne passent jamais par ce cache.
-const V = 'memo-5', F = ['./', 'index.html', 'style.css?v=5', 'donnees.js?v=5', 'recos.js?v=5', 'app.js?v=5', 'manifest.webmanifest', 'icone-180.png', 'icone-192.png', 'icone-512.png', 'icone-pleine-512.png'];
+const V = 'memo-6', F = ['./', 'index.html', 'style.css?v=6', 'donnees.js?v=6', 'recos.js?v=6', 'app.js?v=6', 'manifest.webmanifest', 'icone-180.png', 'icone-192.png', 'icone-512.png', 'icone-pleine-512.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(V).then((c) => c.addAll(F.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith('memo-') && x !== V).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {

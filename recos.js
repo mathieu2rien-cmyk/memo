@@ -53,5 +53,24 @@ const Recos = (() => {
       vus.add(c); return true;
     }).slice(0, 4);
   }
-  return { net, calcule, suggere };
+  // « 200 g de farine » devient « Farine », « 2 filets de poulet (bio) » devient « Poulet ».
+  const U = "(?:kg|mg|g|gr|ml|cl|dl|l|grammes?|kilos?|litres?|(?:c\\.?|cuill?\\.?|cuill?[eè]re?s?) ?(?:à|a) ?\\.? ?(?:s|c|soupe|caf[eé]|th[eé])\\.?|c\\.à\\.[sc]\\.?|càs|càc|cs|cc|cuill[eè]r[eé]es?)";
+  const M = "(?:pinc[ée]es?|gousses?|tranches?|sachets?|paquets?|bo[iî]tes?|pots?|briques?|briquettes?|verres?|tasses?|bouquets?|brins?|feuilles?|branches?|filets?|poign[ée]es?|boules?|cubes?|morceaux?|rouleaux?|bottes?|t[eê]tes?|tablettes?|barquettes?|bols?|doses?|gouttes?|noisettes?|noix(?= de beurre)|conserves?|bocaux|bocal|bouteilles?|carr[ée]s?|lamelles?|rondelles?|b[aâ]tons?|zestes?|peu|jaunes?|blancs?(?= d['’](?:œ|oe)))";
+  const ADJ = "(?:(?:petite?s?|grosse?s?|gros|grande?s?|belles?|beaux?|bonnes?|bons?|bien|pleines?|rases?|bomb[ée]es?) )?";
+  const DE = "(?:de la |de l['’]|du |des |de |d['’])";
+  function ingredient(t) {
+    let s = String(t).replace(/\([^)]*\)/g, ' ').replace(/^[\s•*·–-]+/, '').replace(/\s+/g, ' ').trim();
+    s = s.replace(/^((?:\d+(?:[.,/]\d+)?|[½¼¾⅓⅔⅛])\s*(?:(?:à|ou|-|–|et)\s*)?)+/, '').replace(new RegExp('^' + '(?:(?:une?|deux|trois|quatre|cinq|six|quelques|demi-?|environ|le|la|les)\\s+)+', 'i'), '').replace(/^l['’]/i, '').replace(/^\d+(?:[.,/]\d+)?\s*/, '');
+    s = s.replace(new RegExp('^' + ADJ + U + '(?=\\s|$)(?: (?:rases?|bomb[ée]es?))?\\s*' + DE + '?', 'i'), '').replace(new RegExp('^' + ADJ + M + '(?: (?:rases?|bomb[ée]es?))? ' + DE, 'i'), '').replace(new RegExp('^' + DE, 'i'), '');
+    s = s.replace(new RegExp('^' + ADJ.replace(/\?$/, ''), 'i'), '');
+    s = s.split(/[,;:]| (?:pour|selon|à votre|au choix|ou|finement|fraîchement|environ|coupée?s?|émincée?s?|battue?s?|épluchée?s?|ramollie?s?|fondue?s?|à température) ?(?=\s|$)/i)[0].trim().slice(0, 60);
+    if (/^(?:œ|oe)ufs?$/i.test(s)) s = 'Œufs';
+    return !s || /^eau(?: |$)/i.test(s) || !/[a-zà-ÿœ]{2}/i.test(s) ? '' : s[0].toUpperCase() + s.slice(1);
+  }
+  function ingredients(l) {
+    const vus = new Set(), r = [];
+    l.flatMap((x) => !/\d/.test(x) && /^[^,]{2,20}(?:, ?[^,]{2,20})+$/.test(x) ? x.split(',') : /^sel (?:et|ou) poivre/i.test(x.trim()) ? ['Sel', 'Poivre'] : [x]).forEach((x) => { const n = ingredient(x), c = net(n); if (n && !vus.has(c)) { vus.add(c); r.push(n); } });
+    return r.slice(0, 40);
+  }
+  return { net, calcule, suggere, ingredients };
 })();
