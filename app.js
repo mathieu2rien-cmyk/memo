@@ -24,10 +24,32 @@
   const annivs = () => Object.entries(Donnees.etat.dates).filter(([, x]) => x.type === 'anniv').map(([id, x]) => { const d = prochain(x.date), n = jours(d), age = x.naissance ? +d.slice(0, 4) - +x.naissance : 0; return { id, x, d, n, age, info: (age > 0 ? age + ' an' + (age > 1 ? 's' : '') + ' le ' : 'Le ') + fmt(d, { day: 'numeric', month: 'long' }) }; }).sort((a, b) => a.n - b.n || a.x.nom.localeCompare(b.x.nom));
   const de = (n) => (/^[aeiouyhàâéèêëîïôöûü]/i.test(n) ? 'd’' : 'de ') + n;
   const avenir = () => annivs().map((a) => ({ id: a.id, t: 'Anniversaire ' + de(a.x.nom), d: a.d, h: '', an: true, ic: 'cadeau' }))
-    .concat(Object.entries(Donnees.etat.dates).filter(([, x]) => x.type !== 'anniv').map(([id, x]) => ({ id, t: x.nom, d: x.date, h: x.heure, ic: icone(x.nom, 'epingle') })),
+    .concat(Object.entries(Donnees.etat.dates).filter(([, x]) => x.type !== 'anniv').map(([id, x]) => ({ id, t: x.nom, d: x.date, h: x.heure, ic: icone(x.nom, 'epingle'), x })),
       (Donnees.etat.agenda || []).map((x) => ({ t: x.nom, d: x.date, h: x.heure, ic: icone(x.nom, 'epingle'), g: true })))
     .filter((e) => jours(e.d) >= 0).sort((a, b) => (a.d + a.h).localeCompare(b.d + b.h));
   const infoDate = (e) => { const x = long(e.d) + (e.h ? ' à ' + hr(e.h) : ''); return x[0].toUpperCase() + x.slice(1); };
+
+  /* ---------- trajets ---------- */
+  const chez = () => Donnees.etat.reglages?.domicile?.nom || '';
+  const trajet = (x) => { try { const t = JSON.parse(x.trajet); return t.vers === x.adresse ? t : null; } catch { return null; } };
+  const dureeT = (m) => m < 60 ? m + '\u00a0min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + d2(m % 60) : '');
+  // Heure de départ à moto, avec 10 minutes de marge, arrondie aux 5 minutes
+  const depart = (t, heure) => { if (!t || !t.moto || t.de !== chez() || !/^\d\d:\d\d$/.test(heure || '')) return ''; const m = Math.floor((+heure.slice(0, 2) * 60 + +heure.slice(3) - t.moto - 10) / 5) * 5; return m < 0 ? '' : hr(d2(Math.floor(m / 60)) + ':' + d2(m % 60)); };
+  function liens(x, t, nom) {
+    const e = encodeURIComponent, waze = (N.ios ? 'waze://?' : 'https://waze.com/ul?') + (t && t.ll ? 'll=' + e(t.ll) : 'q=' + e(x.adresse)) + '&navigate=yes', at = N.ios ? '' : ' target="_blank"';
+    return `<a class="puce" href="${h(waze)}"${at} rel="noopener noreferrer">Waze</a>` + (t && t.ll ? `<a class="puce" href="${h((N.ios ? 'citymapper://' : 'https://citymapper.com/') + 'directions?endcoord=' + e(t.ll) + '&endname=' + e(nom) + '&endaddress=' + e(x.adresse))}"${at} rel="noopener noreferrer">Citymapper</a>` : '');
+  }
+  function cTrajet(x, nom, sansLiens) {
+    if (!x || !x.adresse) return '';
+    const t = trajet(x), ok = t && t.de === chez() && t.moto, dep = depart(t, x.type === 'colis' ? '' : x.heure);
+    const l = ok ? [`À ${dureeT(t.moto)} de chez toi à moto`, t.velo && t.velo <= 60 ? dureeT(t.velo) + '\u00a0à\u00a0vélo' : '', t.pied && t.pied <= 45 ? dureeT(t.pied) + '\u00a0à\u00a0pied' : ''].filter(Boolean).join(' · ') : t && !t.ll ? 'Adresse introuvable, vérifie-la' : '';
+    return `<span class="traj">${dep ? `<b>Pars à ${dep}</b>` : ''}${l ? `<span>${l}</span>` : ''}${sansLiens ? '' : `<span class="puces">${liens(x, t, nom)}${chez() ? '' : '<button type="button" class="puce" data-a="chezMoi">Voir le temps de trajet</button>'}</span>`}</span>`;
+  }
+  function chezMoi() {
+    dlg.className = ''; dlg.setAttribute('aria-label', 'Chez toi');
+    dlg.innerHTML = `<form data-f="chez" style="display:contents">${tete('Chez toi')}<div class="corps"><p>Mémo calcule tes temps de trajet depuis cette adresse. Elle reste dans ton Google Sheets privé.</p><input class="champ" name="chez" maxlength="200" autocomplete="street-address" aria-label="Ton adresse" placeholder="12 rue de Paris, 92110 Clichy" value="${h(chez())}"><p class="err" role="alert"></p></div><div class="pied"><button class="btn">Enregistrer</button></div></form>`;
+    ouvreDlg(); $('[name=chez]', dlg).focus();
+  }
 
   /* ---------- mouvement ---------- */
   const calme = matchMedia('(prefers-reduced-motion: reduce)'), grand = matchMedia('(min-width: 900px)');
@@ -55,7 +77,7 @@
   /* ---------- écrans ---------- */
   let ecran = ['anniv', 'courses', 'taches'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'maison', saisie = '';
   const idees = (t) => t.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const m = /^(.*?)[\s,:-]*?(\d+(?:[.,]\d{1,2})?)\s*(?:€|euros?)$/i.exec(l); return m && m[1].trim() ? { n: m[1].trim(), p: m[2].replace('.', ',') + ' €' } : { n: l, p: '' }; });
-  const article = (id, x, t, z, pr) => `<div class="li${x.fait ? ' fait' : ''}" data-t="${t}" data-id="${h(id)}"><div class="bin">${ic('bin')}</div><label class="gl"><input type="checkbox" data-coche ${x.fait ? 'checked' : ''}><span>${h(x.nom)}</span>${z ? im(icone(x.nom, 'sac')) : ''}<button class="sup" data-a="sup" aria-label="Supprimer ${h(x.nom)}">${ic('bin', 20)}</button>${pr ? `<button class="prise" aria-label="Déplacer ${h(x.nom)} : flèches haut et bas">${ic('prise', 20)}</button>` : ''}</label></div>`;
+  const article = (id, x, t, z, pr) => `<div class="li${x.fait ? ' fait' : ''}" data-t="${t}" data-id="${h(id)}"><div class="bin">${ic('bin')}</div><label class="gl"><input type="checkbox" data-coche ${x.fait ? 'checked' : ''}><span>${h(x.nom)}${x.fait ? '' : cTrajet(x, x.nom)}</span>${z ? im(icone(x.nom, 'sac')) : ''}<button class="sup" data-a="sup" aria-label="Supprimer ${h(x.nom)}">${ic('bin', 20)}</button>${pr ? `<button class="prise" aria-label="Déplacer ${h(x.nom)} : flèches haut et bas">${ic('prise', 20)}</button>` : ''}</label></div>`;
   const parDate = (t, f) => Object.entries(Donnees.etat[t]).filter(([, x]) => f(x)).sort((a, b) => String(b[1].cree).localeCompare(String(a[1].cree)));
   const listeCourses = () => parDate('courses', (x) => !x.fait).concat(parDate('courses', (x) => x.fait));
   // Les tâches suivent l'ordre choisi. Sans ordre, les plus récentes sont en haut.
@@ -65,10 +87,10 @@
   const cAFaire = () => { const l = aFaire(); return l.length ? `<section class="carte"><h2>À faire</h2>${l.map(([id, x]) => article(id, x, 'taches')).join('')}</section>` : ''; };
   const cCourses = () => { const l = listeCourses(); return `<section class="carte mac"><h2>Courses</h2>${l.length ? l.map(([id, x]) => article(id, x, 'courses', 1)).join('') : '<p class="vide">Ta liste est vide.</p>'}</section>`; };
   const cMagie = (c = '') => `<button class="magie ${c}" data-a="magie">${ic('magie', 30)}<span><b>Recos magiques</b>Ce que tu rachètes d’habitude</span>${ic('fl', 22)}</button>`;
-  const ligneDate = (e) => `<button class="date" ${e.g ? 'data-a="google"' : `data-a="ouvre" data-id="${h(e.id)}"`}><span class="ic${e.an ? ' an' : ''}">${im(e.ic)}</span><span class="x"><b>${h(e.t)}</b><small>${infoDate(e)}</small></span>${cj(jours(e.d))}</button>`;
+  const ligneDate = (e) => `<button class="date" ${e.g ? 'data-a="google"' : `data-a="ouvre" data-id="${h(e.id)}"`}><span class="ic${e.an ? ' an' : ''}">${im(e.ic)}</span><span class="x"><b>${h(e.t)}</b><small>${infoDate(e)}</small></span>${cj(jours(e.d))}</button>${cTrajet(e.x, e.t)}`;
   const props = () => Object.entries(Donnees.etat.propositions || {}).filter(([, x]) => !x.etat && (x.type === 'colis' && !x.date || x.date >= auj())).sort((a, b) => (a[1].type === 'colis' ? 0 : 1) - (b[1].type === 'colis' ? 0 : 1) || (a[1].date + a[1].heure).localeCompare(b[1].date + b[1].heure));
   const infoProp = (x) => x.type === 'colis' ? x.info || 'Prêt à retirer' : infoDate({ d: x.date, h: x.heure });
-  const cMails = () => { const l = props(); return l.length ? `<section class="carte"><h2>Vu dans tes mails</h2>${l.slice(0, 5).map(([id, x]) => `<div class="prop" data-id="${h(id)}"><span class="ic">${im(x.type === 'colis' ? 'colis' : icone(x.nom, 'epingle'))}</span><div><b>${h(x.nom)}</b><small>${h(infoProp(x))}</small><span class="puces"><button class="puce fort" data-a="prendMail" data-id="${h(id)}">Ajouter</button><button class="puce" data-a="ignoreMail" data-id="${h(id)}">Ignorer</button></span></div></div>`).join('')}</section>` : ''; };
+  const cMails = () => { const l = props(); return l.length ? `<section class="carte"><h2>Vu dans tes mails</h2>${l.slice(0, 5).map(([id, x]) => `<div class="prop" data-id="${h(id)}"><span class="ic">${im(x.type === 'colis' ? 'colis' : icone(x.nom, 'epingle'))}</span><div><b>${h(x.nom)}</b><small>${h(infoProp(x))}</small>${cTrajet(x, x.nom, true)}<span class="puces"><button class="puce fort" data-a="prendMail" data-id="${h(id)}">Ajouter</button><button class="puce" data-a="ignoreMail" data-id="${h(id)}">Ignorer</button></span></div></div>`).join('')}</section>` : ''; };
   const statut = () => Donnees.hors ? `<span class="etat">Hors connexion${Donnees.attente ? '<br>changements gardés ici' : ''}</span>` : '';
   const titre = (t, l) => `<header class="top">${l ? logo(44) : ''}<h1>${t}</h1>${statut()}</header>`;
 
@@ -116,10 +138,10 @@
   const V = {
     maison() {
       const l = avenir(), p = l[0], n = p ? jours(p.d) : 0, mot = p && (n === 0 ? (p.h ? hr(p.h) : 'Jour J') : n === 1 ? 'Demain' : loin(n) ? jj(n).replace('d', 'D') : '');
-      const hero = p ? `<button class="hero" ${p.g ? 'data-a="google"' : `data-a="ouvre" data-id="${h(p.id)}"`}><span class="s">${n === 0 ? 'Aujourd’hui' : 'Prochaine date'}</span><span class="g${mot && mot !== 'Jour J' ? ' mot' : ''}"${mot ? '' : ` data-n="${n}"`}>${mot || jj(n)}</span><b>${h(p.t)}</b><small>${infoDate(p)}</small>${n > 1 && n <= 14 ? `<span class="barres" aria-hidden="true">${'<i></i>'.repeat(n)}</span>` : ''}</button>`
+      const tj = p ? cTrajet(p.x, p.t) : '', hero = p ? `${tj ? '<div class="hero">' : ''}<button class="${tj ? 'hb' : 'hero'}" ${p.g ? 'data-a="google"' : `data-a="ouvre" data-id="${h(p.id)}"`}><span class="s">${n === 0 ? 'Aujourd’hui' : 'Prochaine date'}</span><span class="g${mot && mot !== 'Jour J' ? ' mot' : ''}"${mot ? '' : ` data-n="${n}"`}>${mot || jj(n)}</span><b>${h(p.t)}</b><small>${infoDate(p)}</small>${n > 1 && n <= 14 ? `<span class="barres" aria-hidden="true">${'<i></i>'.repeat(n)}</span>` : ''}</button>${tj ? tj + '</div>' : ''}`
         : `<button class="hero" data-a="plus"><span class="s">Prochaine date</span><span class="g mot">Rien de prévu</span><small>Touche ici pour ajouter un rendez-vous ou un anniversaire.</small></button>`;
       const suite = l.slice(1);
-      return titre('À venir', 1) + cNotif() + `<div class="gr"><div class="col">${hero}${cMails()}<div class="col tel">${cAFaire()}</div>${suite.length ? `<section class="carte"><h2>Ensuite</h2>${suite.slice(0, 30).map(ligneDate).join('')}</section>` : ''}</div><div class="col mac">${cAFaire()}${cCourses()}${cMagie()}</div></div>` + piedNotif();
+      return titre('À venir', 1) + cNotif() + `<div class="gr"><div class="col">${hero}${cMails()}<div class="col tel">${cAFaire()}</div>${suite.length ? `<section class="carte"><h2>Ensuite</h2>${suite.slice(0, 30).map(ligneDate).join('')}</section>` : ''}</div><div class="col mac">${cAFaire()}${cCourses()}${cMagie()}</div></div>` + piedNotif() + (chez() ? '<p class="pn">Trajets depuis chez toi <button class="lien" data-a="chezMoi">Modifier l’adresse</button></p>' : '');
     },
     anniv() {
       const l = annivs(), p = l[0]; if (!p) return titre('Anniversaires') + `<button class="hero" data-a="plus"><span class="g mot">Aucun pour l’instant</span><small>Touche ici pour ajouter le premier.</small></button>`;
@@ -196,9 +218,9 @@
   const classe = (id, e) => { const x = Donnees.etat.propositions[id]; return x ? [op('propositions', id, { ...x, etat: e })] : []; };
   function prendMail(id) {
     const x = Donnees.etat.propositions[id]; if (!x) return;
-    if (x.type !== 'colis') { F = { type: 'rdv', nom: x.nom, date: x.date, heure: x.heure, jour: 1, mois: 1, naissance: '', idees: '', rappels: DEF.rdv, prop: id }; return fiche(); }
+    if (x.type !== 'colis') { F = { type: 'rdv', nom: x.nom, date: x.date, heure: x.heure, jour: 1, mois: 1, naissance: '', idees: '', rappels: DEF.rdv, adresse: x.adresse || '', prop: id }; return fiche(); }
     const t = Donnees.id(), nom = (x.nom + (x.info ? ' : ' + x.info : '')).slice(0, 200);
-    Donnees.change([op('taches', t, { nom, fait: '', cree: cree(), ordre: '' }), ...classe(id, 'oui')]);
+    Donnees.change([op('taches', t, { nom, fait: '', cree: cree(), ordre: '', adresse: x.adresse || '' }), ...classe(id, 'oui')]);
     toast('Ajouté à tes tâches', () => Donnees.change([op('taches', t, null), op('propositions', id, x)]));
   }
   function ignoreMail(id) { const x = Donnees.etat.propositions[id]; if (!x) return; Donnees.change(classe(id, 'non')); toast('Suggestion ignorée', () => Donnees.change([op('propositions', id, x)])); }
@@ -231,11 +253,11 @@
   const tete = (t) => `<i class="poignee"></i><div class="tete"><h2>${t}</h2><button type="button" class="rond" data-a="ferme" aria-label="Fermer">${ic('x', 20)}</button></div>`;
   function plus() {
     const d = new Date(Date.now() + 864e5), t = { maison: 'rdv', anniv: 'anniv', courses: 'courses', taches: 'taches' }[ecran];
-    F = { type: t, nom: '', date: d.getFullYear() + '-' + d2(d.getMonth() + 1) + '-' + d2(d.getDate()), heure: '15:00', jour: d.getDate(), mois: d.getMonth() + 1, naissance: '', idees: '', rappels: DEF[t] || [] }; fiche(1);
+    F = { type: t, nom: '', date: d.getFullYear() + '-' + d2(d.getMonth() + 1) + '-' + d2(d.getDate()), heure: '15:00', jour: d.getDate(), mois: d.getMonth() + 1, naissance: '', idees: '', adresse: '', rappels: DEF[t] || [] }; fiche(1);
   }
   function modifie(id) {
     const x = Donnees.etat.dates[id]; if (!x) return; const a = x.type === 'anniv';
-    F = { id, type: x.type, nom: x.nom, date: a ? auj() : x.date, heure: x.heure, jour: a ? +x.date.slice(3) : 1, mois: a ? +x.date.slice(0, 2) : 1, naissance: x.naissance, idees: x.idees, rappels: x.rappels.split(',').filter(Boolean) }; fiche();
+    F = { id, type: x.type, nom: x.nom, date: a ? auj() : x.date, heure: x.heure, jour: a ? +x.date.slice(3) : 1, mois: a ? +x.date.slice(0, 2) : 1, naissance: x.naissance, idees: x.idees, adresse: x.adresse || '', rappels: x.rappels.split(',').filter(Boolean) }; fiche();
   }
   function fiche(focus) {
     const a = F.type === 'anniv', r = F.type === 'rdv', pl = { rdv: 'Dentiste', anniv: 'Prénom', courses: 'Article', taches: 'À faire' }[F.type], haut = $('.corps', dlg)?.scrollTop || 0;
@@ -243,7 +265,7 @@
     dlg.innerHTML = `<form data-f="fiche" style="display:contents">${tete(F.id ? 'Modifier' : 'Ajouter')}<div class="corps">
       ${F.id ? '' : `<div class="seg">${[['rdv', 'Rendez-vous'], ['anniv', 'Anniversaire'], ['courses', 'Course'], ['taches', 'Tâche']].map(([k, l]) => `<button type="button" data-ty="${k}" aria-pressed="${k === F.type}">${l}</button>`).join('')}</div>`}
       <input class="champ" name="nom" maxlength="200" autocomplete="off" aria-label="Nom" placeholder="${pl}" value="${h(F.nom)}">
-      ${r ? `<div class="duo2"><input class="champ" type="date" name="date" aria-label="Date" value="${F.date}"><input class="champ" type="time" name="heure" aria-label="Heure" value="${F.heure}"></div>` : ''}
+      ${r ? `<div class="duo2"><input class="champ" type="date" name="date" aria-label="Date" value="${F.date}"><input class="champ" type="time" name="heure" aria-label="Heure" value="${F.heure}"></div><input class="champ" name="adresse" maxlength="200" autocomplete="off" aria-label="Adresse, facultative" placeholder="Adresse (facultatif)" value="${h(F.adresse)}">` : ''}
       ${a ? `<div class="trio"><select class="champ" name="jour" aria-label="Jour">${Array.from({ length: 31 }, (_, i) => `<option${i + 1 === +F.jour ? ' selected' : ''}>${i + 1}</option>`).join('')}</select><select class="champ" name="mois" aria-label="Mois">${MOIS.map((m, i) => `<option value="${i + 1}"${i + 1 === +F.mois ? ' selected' : ''}>${m}</option>`).join('')}</select><input class="champ" name="naissance" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Année de naissance, facultative" placeholder="Année" value="${h(F.naissance)}"></div>` : ''}
       ${a || r ? `<div class="et">Me prévenir<div class="puces">${RAP[F.type].map(([k, l]) => `<button type="button" class="puce" data-r="${k}" aria-pressed="${F.rappels.includes(k)}">${l}</button>`).join('')}</div></div>` : ''}
       ${a ? `<label class="et">Idées cadeaux, une par ligne<textarea class="champ" name="idees" rows="2" maxlength="1500" placeholder="Moulin à café 45 €">${h(F.idees)}</textarea></label>` : ''}
@@ -257,7 +279,7 @@
     const vu = F.prop ? classe(F.prop, 'oui') : [];
     if (F.type === 'courses') { const r = ajouteCourses([nom]); if (vu.length) Donnees.change(vu); ferme(); aller('courses'); if (r.deja.length) toast('Déjà dans ta liste'); return; }
     if (F.type === 'taches') { Donnees.change([op('taches', Donnees.id(), { nom, fait: '', cree: cree(), ordre: '' }), ...vu]); ferme(); if (ecran !== 'maison') aller('taches'); return; }
-    const v = { type: F.type, nom, date: F.date, heure: F.heure, rappels: RAP[F.type].map((x) => x[0]).filter((k) => F.rappels.includes(k)).join(','), naissance: '', idees: '' };
+    const v = { type: F.type, nom, date: F.date, heure: F.heure, rappels: RAP[F.type].map((x) => x[0]).filter((k) => F.rappels.includes(k)).join(','), naissance: '', idees: '', adresse: F.type === 'rdv' ? F.adresse.trim() : '' };
     if (F.type === 'anniv') {
       const max = new Date(Date.UTC(2024, F.mois, 0)).getUTCDate(); if (+F.jour > max) return er(`Il n’y a que ${max} jours en ${MOIS[F.mois - 1]}.`);
       if (F.naissance && (!/^\d{4}$/.test(F.naissance) || +F.naissance < 1900 || +F.naissance > +auj().slice(0, 4))) return er('Vérifie l’année de naissance, ou laisse-la vide.');
@@ -336,7 +358,7 @@
       prendMail: () => prendMail(d.id), ignoreMail: () => ignoreMail(d.id),
       annuleRecette: () => { R.colle = null; R.er = ''; magie(); },
       supRecette: () => { const id = d.id, x = Donnees.etat.recettes[id]; R.plats.delete(id); Donnees.change([op('recettes', id, null)]); magie(); toast('Recette supprimée', () => { Donnees.change([op('recettes', id, x)]); if (R) magie(); }); },
-      plus, ferme: () => ferme(), ouvre: () => modifie(d.id), magie: ouvreMagie, finir,
+      plus, chezMoi, ferme: () => ferme(), ouvre: () => modifie(d.id), magie: ouvreMagie, finir,
       notif: () => { try { localStorage.removeItem('memo.sansnotif'); } catch {} N.active_(); }, essai: () => N.test(),
       sansnotif: () => { try { localStorage.setItem('memo.sansnotif', '1'); } catch {} rend(); },
       google: () => toast('Celui-ci vient de Google Agenda : c’est là-bas qu’il se modifie.'),
@@ -358,6 +380,7 @@
   document.addEventListener('submit', async (e) => {
     e.preventDefault(); const f = e.target;
     if (f.dataset.f === 'fiche') return valide();
+    if (f.dataset.f === 'chez') { const a = $('[name=chez]', f).value.trim(); if (!/\p{L}{3}/u.test(a)) { $('.err', f).textContent = 'Écris ton adresse avec la ville.'; return; } Donnees.change([op('reglages', 'domicile', { nom: a })]); ferme(); toast('Adresse enregistrée. Les trajets arrivent.'); return; }
     if (f.dataset.f === 'recette') return litRecette();
     if (f.dataset.f === 'colle') { R.er = ''; if (!gardeRecette(R.colle.nom.trim(), R.colle.lien, R.colle.liste.split('\n'))) { R.er = 'Colle au moins un ingrédient.'; magie(); } return; }
     if (f.dataset.f === 'lien') { const b = $('.btn', f); b.disabled = true; b.textContent = 'Connexion…'; $('.err', f).textContent = ''; const er = await Donnees.relier($('#lien').value); if (er) { $('.err', f).textContent = er; b.disabled = false; b.textContent = 'Relier'; } else { rend(); entree(0, 26); N.verifie(); } return; }

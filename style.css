@@ -156,3 +156,9 @@ nav button i svg{transition:color .2s}nav .on i{color:#fff}
 .lr{display:flex;gap:8px}.lr .champ{flex:1}.lr .puce{min-height:52px;border-radius:26px;padding:0 20px}.puce.fort{background:var(--ink);color:#fff}.puce:disabled{opacity:.55}
 .lr2{display:flex;gap:20px;align-items:center;font-size:14px}.lr2 a{color:inherit;display:inline-flex;align-items:center}
 .plat small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Trajets */
+.traj{display:flex;flex-direction:column;gap:3px;font-size:14px;font-weight:400;color:var(--mute);padding:0 0 14px 58px}.traj b{color:var(--ink);font-weight:700}.traj .puces{margin-top:7px}.traj .puce{color:var(--ink)}
+a.puce{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}main .traj .puce{background:var(--bg)}
+.li .traj{padding:2px 0 6px}.prop .traj{padding:2px 0 0}
+.hb{display:block;width:100%;color:inherit}.hero .traj{padding:14px 0 0;margin-top:16px;border-top:2px solid rgba(255,255,255,.35);color:#fff;font-size:15px;font-weight:600}.hero .traj b{color:#fff;font-size:19px}main .hero .traj .puce{background:#fff}
